@@ -66,9 +66,16 @@
 
 ## 📰 الأخبار
 
+- **2026-12-05** 🛠️ **إصلاحات تدقيق التقارير والبحث في الذاكرة** — يتحقق تدقيق التقارير الآن من قيم الصفر الصريحة ويحافظ على وحدات المليون والمليار بالدولار الأمريكي. ترتب دراسة الأحداث المشاهدات حسب التاريخ، وتحافظ دوال Clayton وFrank على دقتها قرب الاستقلال، ويمكن لاستعلامات الكورية والكانا اليابانية العثور على الذكريات ذات الصلة. [#2498](https://github.com/HKUDS/Vibe-Trading/issues/2498) · [#2499](https://github.com/HKUDS/Vibe-Trading/issues/2499) · [#2458](https://github.com/HKUDS/Vibe-Trading/issues/2458) · [#2463](https://github.com/HKUDS/Vibe-Trading/issues/2463) · [#2489](https://github.com/HKUDS/Vibe-Trading/issues/2489)
+
+- **2026-12-04** 🛠️ **إصلاح استيراد سجل التداول وإيقاف Pixel Office** — يقرأ استيراد سجل الوسطاء الكسور العشرية بالفاصلة مثل `12,50`، ويحوّل كسور الوقت في صادرات Excel من Futu وEastmoney، ويستدل على السوق من لاحقة رمز Futu عند غياب عمود Market. لم يعد Pixel Office متاحًا في الويب أو CLI أو API أو أدوات الوكيل. [fe5ce8983](https://github.com/HKUDS/Vibe-Trading/commit/fe5ce8983) · [9761d04e8](https://github.com/HKUDS/Vibe-Trading/commit/9761d04e8ea2253ff50d25f06a174dd00b56a705)
+
 - **2026-12-03** 🛠️ **إصلاحات لخيارات الحاجز والتداول الورقي والذاكرة، وسجل واحد لأكوان Alpha Zoo**
   لم تعد أسعار خيارات الحاجز تتجاوز النطاق عند تقلب 0.2% أو أقل. تستبعد إعادة تشغيل التداول الورقي الشمعة اليومية التي رفضها فحص OHLC من صافي قيمة الأصول ومن أساس حدود السعر (وتحصل هذه الإعادات على بصمة شموع جديدة)، وترفض المطابقة قيمة مراكز في دفتر لا يحمل مراكز. يتحقق تصدير JSON في Options Lab من البدائل المحفوظة كما يفعل تصدير CSV، ويحفظ `sdm_register` أفق الاضمحلال الذي يُمرَّر إليه، وتتخلى الذاكرة المعاد كتابتها عن الروابط الدلالية المحسوبة على نصها القديم. [#2500](https://github.com/HKUDS/Vibe-Trading/pull/2500) · [#2473](https://github.com/HKUDS/Vibe-Trading/issues/2473) · [#2465](https://github.com/HKUDS/Vibe-Trading/issues/2465) · [#2485](https://github.com/HKUDS/Vibe-Trading/issues/2485) · [#2493](https://github.com/HKUDS/Vibe-Trading/issues/2493)
   تُعرَّف أكوان Alpha Zoo (CSI 300 وS&P 500 وNIFTY 100 وBTC-USDT) مرة واحدة في سجل تقرأ منه الأداة وواجهة REST وCLI والمشغلات ونماذج الويب. تعرض نماذج القياس والمقارنة الأكوان التي يقدمها الخادم فقط، وترفض الكون أحادي الأصل حتى لو جاء من رابط قديم أو مسودة محفوظة. [#2500](https://github.com/HKUDS/Vibe-Trading/pull/2500) · [#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428)
+
+<details>
+<summary>أخبار سابقة</summary>
 
 - **2026-12-02** 🚀 **صدور v0.1.20** ([ملاحظات الإصدار](https://github.com/HKUDS/Vibe-Trading/releases/tag/v0.1.20), `pip install -U vibe-trading-ai`): نواة وكيل أُعيد بناؤها: كل جلسة ملف `thread.jsonl` واحد قابل لإعادة التشغيل، فيرى السؤال اللاحق استدعاءات الأدوات ونتائجها السابقة؛ وتُوضع الرسائل المرسلة أثناء التشغيل في قائمة انتظار بدلًا من رفضها، ويمكن تفريع الجلسة أو ضغطها عند الطلب أو تخصيص نموذج خاص بها. لم تعد بوابة grounding تعيد كتابة الإجابات أو تحذف أجزاءً منها. وأيضًا بوابة محلية لبيانات السوق مع مجموعات بيانات تاريخية يمكن استئناف تنزيلها، ودراسات التكلفة والتحقق المتدرّج في مختبر الأبحاث على اختبار تاريخي مكتمل، وسطح للتقلب الضمني ومقارنة الاستراتيجيات في مختبر الخيارات، واختبارات تاريخية لأسهم تايوان، والأوراق المدرجة في أوروبا واليابان كبيانات سوق، ومعايير مقارنة على NIFTY 100، وOpenAlgo بوصفه الموصل العشرين للوسطاء (للقراءة فقط). انسخ `~/.vibe-trading/sessions` احتياطيًا قبل أول تشغيل؛ وتتغير نتائج معايير المقارنة وRSI/Bollinger وAlpha Zoo عن قصد. ‏127 طلب سحب مدموجًا، إضافة إلى 28 دخلت عبر إيداعات المشرفين، من 35 مساهمًا ([CHANGELOG](CHANGELOG.md)).
 
@@ -76,9 +83,6 @@
   بعد ضغط السياق، يستطيع الوكيل استعادة أحدث نتيجة قراءة من ذاكرة التخزين المؤقت. يراعي تقدير السياق أحرف الصينية واليابانية والكورية، ويميّز Codex بين تصفية المحتوى وبلوغ حد طول المخرجات. عند تفعيل تتبّع جودة الذاكرة، يمكن إعادة محاولة الحفظ بعد فشله، ويُحسب الاسترجاع التلقائي عندما يظهر النص المطابق في موجه النموذج. [#2452](https://github.com/HKUDS/Vibe-Trading/pull/2452) · [#2437](https://github.com/HKUDS/Vibe-Trading/pull/2437) · [#2439](https://github.com/HKUDS/Vibe-Trading/pull/2439) · [#2413](https://github.com/HKUDS/Vibe-Trading/pull/2413) · [#2409](https://github.com/HKUDS/Vibe-Trading/pull/2409)
   يحتفظ Research Lab بالمنطقة الزمنية للمصدر عند إعادة تشغيل بيانات مجمّدة عبر انتقالات التوقيت الصيفي. وتفسّر الاختبارات الخلفية للخيارات تاريخ الانقضاء المحدد دون وقت وفق تقويم الأصل الأساسي. وتحافظ ملفات CSV المحلية على الشموع التي تختلف دقة طوابعها الزمنية، وتتحقق عقود CCXT الدائمة من شرائح هامش الصيانة للطلب الحالي عند استخدام البيانات المخزنة مؤقتًا. [#2402](https://github.com/HKUDS/Vibe-Trading/pull/2402) · [#2444](https://github.com/HKUDS/Vibe-Trading/pull/2444) · [#2331](https://github.com/HKUDS/Vibe-Trading/pull/2331) · [#2399](https://github.com/HKUDS/Vibe-Trading/pull/2399)
   تتبع أوزان العوامل المتغيرة زمنيًا ترتيب المشاهدات. ويحدد Risk X-Ray بداية التراجع الأول عند أول إغلاق مشترك ويستبعد الرموز ذات الوزن الصفري من عينة العوائد. يبدأ RSI بالمتوسط البسيط وفق Wilder، وتستخدم نطاقات Bollinger الانحراف المعياري للمجتمع، وتستقر حالة النظام عند غياب قياس الكثافة. ويوضح Alpha Zoo أن NIFTY 100 يستخدم المكونات الحالية للمؤشر. [#2418](https://github.com/HKUDS/Vibe-Trading/pull/2418) · [#2415](https://github.com/HKUDS/Vibe-Trading/pull/2415) · [#2429](https://github.com/HKUDS/Vibe-Trading/pull/2429) · [#2393](https://github.com/HKUDS/Vibe-Trading/pull/2393) · [#2395](https://github.com/HKUDS/Vibe-Trading/pull/2395) · [#2407](https://github.com/HKUDS/Vibe-Trading/pull/2407)
-
-<details>
-<summary>أخبار سابقة</summary>
 
 - **2026-11-30** 🛠️ **إخراج Stooq من سلسلة الأسهم الأمريكية الافتراضية، مع إصلاحات للاختبار الخلفي والخيارات والوكيل** — أصبح stooq.com يرد على كل طلب برمجي بصفحة تحقق JavaScript بدلاً من CSV، لذلك تنتقل الأسهم الأمريكية من Yahoo إلى Sina مباشرة، ولم يعد فحص صحة مصادر البيانات الأسبوعي يختبر Stooq. يظل `source="stooq"` متاحاً عند تحديده صراحة. [#2442](https://github.com/HKUDS/Vibe-Trading/pull/2442)
   يحتفظ تحليل إسناد العوامل في Run Detail بعائد شريط الافتتاح للمؤشر المرجعي، وتحتفظ مقارنات Options Lab بمركز السهم المشترك. يعرض عقد توفر بيانات NIFTY 100 الآن NSE وINR وAsia/Kolkata. يلتزم `get_sec_filings` بحجم الصفحة المطلوب، ويحتسب تقييم أحداث RSSHub كلمات المشاعر المجاورة لعلامات الاقتباس المنحنية والشرطات. [#2432](https://github.com/HKUDS/Vibe-Trading/pull/2432) · [#2434](https://github.com/HKUDS/Vibe-Trading/pull/2434) · [#2397](https://github.com/HKUDS/Vibe-Trading/pull/2397) · [#2405](https://github.com/HKUDS/Vibe-Trading/pull/2405) · [#2392](https://github.com/HKUDS/Vibe-Trading/pull/2392)
@@ -176,7 +180,7 @@
 ## ✨ الميزات الرئيسية
 
 <div align="center">
-<a href="assets/features/ar/feature-market-research-card.svg"><img src="assets/features/ar/feature-market-research-card.svg" width="50%" alt="🔍 أبحاث السوق · استعرض الأسعار والإفصاحات ومكونات صناديق ETF · قيّم الشركات بالتدفقات المخصومة ومضاعفات التقييم · تابع نتائج الأعمال وجدول موجزا قبل الافتتاح"/></a><a href="assets/features/ar/feature-research-teams-card.svg"><img src="assets/features/ar/feature-research-teams-card.svg" width="50%" alt="🐝 فرق الأبحاث · 31 فريقا للأسهم والتحليل الكمي والعملات الرقمية والمخاطر · قارن حجج الصعود والهبوط وراجع تقييم المخاطر · وزع مهام البحث في Pixel Office"/></a><br/>
+<a href="assets/features/ar/feature-market-research-card.svg"><img src="assets/features/ar/feature-market-research-card.svg" width="50%" alt="🔍 أبحاث السوق · استعرض الأسعار والإفصاحات ومكونات صناديق ETF · قيّم الشركات بالتدفقات المخصومة ومضاعفات التقييم · تابع نتائج الأعمال وجدول موجزا قبل الافتتاح"/></a><a href="assets/features/ar/feature-research-teams-card.svg"><img src="assets/features/ar/feature-research-teams-card.svg" width="50%" alt="🐝 فرق الأبحاث · 31 فريقا للأسهم والتحليل الكمي والعملات الرقمية والمخاطر · قارن حجج الصعود والهبوط وراجع تقييم المخاطر"/></a><br/>
 <a href="assets/features/ar/feature-quant-lab-card.svg"><img src="assets/features/ar/feature-quant-lab-card.svg" width="50%" alt="📊 المختبر الكمي · قارن 478 إشارة ألفا من خمس مكتبات · اختبر الاستراتيجيات عبر الأسواق وخارج العينة · حلل عوائد الخيارات وحساسيتها ومخاطر المحفظة"/></a><a href="assets/features/ar/feature-trading-portfolio-card.svg"><img src="assets/features/ar/feature-trading-portfolio-card.svg" width="50%" alt="👥 التداول والمحفظة · 20 موصلا بصلاحيات خاصة بكل وسيط · تابع التنفيذ التجريبي واضبط حدود التداول الفعلي · أعد تشغيل قواعد تداولك في حساب الظل"/></a>
 </div>
 
@@ -193,7 +197,7 @@
 | المحاكاة ومراجعة التداول | تابع التنفيذ اليومي وصافي الأصول في `/paper-trading` وراجع صفقاتك عبر `/journal` و`/shadow` في الطرفية. |
 | جمع الحسابات ومقارنة التوزيع | افتح `/portfolio` للاطلاع على المراكز والتغييرات المقترحة. [دعم الوسطاء](#دعم-الوسطاء) |
 | الخيارات والارتباطات | استخدم `/options` لعوائد المراكز متعددة الأطراف وحساسيتها، أو `/correlation` لدراسة أحوال السوق. |
-| تنسيق البحث وتكراره | شغّل [فريق Swarm](guides/research.md#swarm-workflows) أو وزع المهام في Pixel Office أو جدول تقريرا في `/scheduled`. |
+| تنسيق البحث وتكراره | شغّل [فريق Swarm](guides/research.md#swarm-workflows) أو جدول تقريرا في `/scheduled`. |
 | مراجعة الأدلة السابقة | ابحث في `/research-artifacts` عن [نسخ الأبحاث المؤرخة](guides/research.md#versioned-research-artifacts)، وقارن بين أي نسختين، وصدّر السلسلة الكاملة أو المقارنة المحددة بصيغة JSON أو Markdown. |
 
 ## ⚡ مثال سريع
@@ -219,7 +223,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 
 ## 📡 مصادر البيانات والانتقال التلقائي
 
-يدعم المحمّل **27 مصدرا لبيانات السوق**. عند تحديد `source: "auto"` يستنتج السوق من الرمز ويجرب المصادر بالترتيب المضبوط.
+يدعم المحمّل **26 مصدرا لبيانات السوق**. عند تحديد `source: "auto"` يستنتج السوق من الرمز ويجرب المصادر بالترتيب المضبوط.
 
 | السوق | ترتيب المصادر |
 |---|---|
@@ -264,7 +268,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 
 | الميزة | الاستخدام |
 |---|---|
-| Swarm وPixel Office | شغّل لجنة استثمار تجمع رأيي الصعود والهبوط أو فريق بحث كمي واقرأ تقارير الأعضاء. وزع المهام وسجل النتائج على اللوحة المشتركة في Pixel Office. |
+| Swarm | شغّل لجنة استثمار تجمع رأيي الصعود والهبوط أو فريق بحث كمي واقرأ تقارير الأعضاء. |
 | الموجزات الدورية | اختر موجز ما قبل الافتتاح أو متابعة الأرباح أو فحص المحفظة واضبط وقت الإرسال إلى Slack أو Telegram أو البريد المهيأ. |
 | سجل البحث | ابحث في الجلسات السابقة وافتح تشغيلا محفوظا. احفظ الخلاصة وأدلتها بتاريخها وقارن النسخ عند تغير فرضية الاستثمار. |
 | سجل التشغيل | راجع مصدر البيانات والنموذج وسجل التنفيذ ومراجع المقاييس، ثم افتح الصفقات ومنحنى رأس المال للتحقق من الأرقام. |
@@ -547,7 +551,7 @@ Vibe-Trading جزء من نظام وكلاء **[HKUDS](https://github.com/HKUDS)
 - @wavebyrd — spread and swap rates for Yahoo `=X` forex pairs (#1930), and per-cent multipliers for ICE coffee, sugar and cotton (#1944)
 - @BHhhh-123 — factor neutralisation and PCA in the quant library (#1817, landed as a port)
 - @Bortlesboat — Calmar kept finite on explosive equity paths (#1901)
-- @bygordon130-hub — Pixel Office, a shared manual research-task board, and the Turkish locale (#1616)
+- @bygordon130-hub — Turkish locale (#1616)
 - @davidalmeida90 — profit factor reported as undefined when no trade lost (#1602)
 - @DrDLyuan — the equity.csv drawdown peak seeded with initial capital (#1818)
 - @Emad211 — per-channel configuration, custom providers and the Persian locale (#1264)

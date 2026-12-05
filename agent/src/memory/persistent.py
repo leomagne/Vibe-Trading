@@ -18,6 +18,8 @@ from typing import Generator, List, Optional
 from src.product.resources.frontmatter import parse_frontmatter
 from src.config.paths import get_runtime_root
 
+from src.memory import KANA_HANGUL
+
 logger = logging.getLogger(__name__)
 
 MEMORY_BASE = get_runtime_root() / "memory"
@@ -122,7 +124,8 @@ _NON_LATIN_SCRIPT_RANGES = (
 # the token-scan fallback in find_relevant() finds the same content the FTS5
 # path does — short tokens like ticker symbols ("GE") or country codes ("US")
 # must be retrievable regardless of whether VT_MEMORY_FTS_INDEX is enabled.
-_TOKEN_RE = re.compile(rf"[a-zA-Z0-9]{{2,}}|[{_NON_LATIN_SCRIPT_RANGES}]")
+_TOKEN_RE = re.compile(rf"[a-zA-Z0-9]{{2,}}|[{_NON_LATIN_SCRIPT_RANGES}{KANA_HANGUL}]")
+# Slugs identify existing files. Widening search must not rename them.
 _SLUG_DISALLOWED_RE = re.compile(rf"[^a-z0-9_\-{_NON_LATIN_SCRIPT_RANGES}]")
 
 

@@ -19,6 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
+from src.memory import KANA_HANGUL
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -49,7 +51,7 @@ _NON_LATIN_SCRIPT_RANGES = (
     "א-ת"  # Hebrew letters
     "Ѐ-ӿ"  # Cyrillic
 )
-_TOKEN_RE = re.compile(rf"[a-zA-Z0-9]{{2,}}|[{_NON_LATIN_SCRIPT_RANGES}]")
+_TOKEN_RE = re.compile(rf"[a-zA-Z0-9]{{2,}}|[{_NON_LATIN_SCRIPT_RANGES}{KANA_HANGUL}]")
 
 # Relations file schema version
 _RELATIONS_VERSION = 1

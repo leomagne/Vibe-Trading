@@ -66,9 +66,16 @@
 
 ## 📰 ニュース
 
+- **2026-12-05** 🛠️ **レポート検証とメモリ検索の修正** — レポート監査は明示されたゼロ値を検証し、USD の million/billion 単位を保持します。イベント分析は観測値を日付順に並べ、Clayton と Frank のコピュラは独立に近い領域でも精度を保ちます。韓国語と仮名のクエリでもメモリを検索できます。 [#2498](https://github.com/HKUDS/Vibe-Trading/issues/2498) · [#2499](https://github.com/HKUDS/Vibe-Trading/issues/2499) · [#2458](https://github.com/HKUDS/Vibe-Trading/issues/2458) · [#2463](https://github.com/HKUDS/Vibe-Trading/issues/2463) · [#2489](https://github.com/HKUDS/Vibe-Trading/issues/2489)
+
+- **2026-12-04** 🛠️ **取引履歴の修正と Pixel Office の廃止** — 証券会社の取引履歴インポートは `12,50` のようなカンマ小数を正しく読み取り、Futu と Eastmoney の Excel 時刻小数を変換します。Futu で Market 列がない場合は銘柄コードの接尾辞から市場を判定します。Pixel Office は Web、CLI、API、エージェントツールから削除されました。 [fe5ce8983](https://github.com/HKUDS/Vibe-Trading/commit/fe5ce8983) · [9761d04e8](https://github.com/HKUDS/Vibe-Trading/commit/9761d04e8ea2253ff50d25f06a174dd00b56a705)
+
 - **2026-12-03** 🛠️ **バリアオプション・ペーパートレード・メモリーの修正、Alpha Zoo のユニバース登録を一本化**
   ボラティリティが 0.2% 以下でもバリアオプション価格がオーバーフローしなくなりました。ペーパートレードのリプレイでは、OHLC チェックで除外された日足を NAV と値幅制限の基準価格に使いません（該当するリプレイはバー指紋が変わります）。照合では、フラットな台帳に計上されたポジション評価額を拒否します。Options Lab の JSON エクスポートは CSV と同様に保存済みの代替戦略を検証し、`sdm_register` は渡された減衰期間を保存し、書き換えたメモリーは旧内容で計算したセマンティックリンクを破棄します。 [#2500](https://github.com/HKUDS/Vibe-Trading/pull/2500) · [#2473](https://github.com/HKUDS/Vibe-Trading/issues/2473) · [#2465](https://github.com/HKUDS/Vibe-Trading/issues/2465) · [#2485](https://github.com/HKUDS/Vibe-Trading/issues/2485) · [#2493](https://github.com/HKUDS/Vibe-Trading/issues/2493)
   Alpha Zoo のユニバース（CSI 300、S&P 500、NIFTY 100、BTC-USDT）は一つのレジストリで一度だけ宣言され、ツール、REST API、CLI、ランナー、Web フォームがすべてそこを参照します。ベンチマークと比較のフォームはサーバーが提供するユニバースだけを表示し、単一資産のユニバースは古いリンクや保存済みドラフトから来ても拒否します。 [#2500](https://github.com/HKUDS/Vibe-Trading/pull/2500) · [#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428)
+
+<details>
+<summary>過去のニュース</summary>
 
 - **2026-12-02** 🚀 **v0.1.20 リリース**（[リリースノート](https://github.com/HKUDS/Vibe-Trading/releases/tag/v0.1.20)、`pip install -U vibe-trading-ai`）：エージェントカーネルを再構築しました。各セッションは再生可能な単一の `thread.jsonl` となり、後続の質問でも以前のツール呼び出しと結果を参照できます。実行中に送ったメッセージは拒否されずにキューに入り、セッションの分岐、任意のタイミングでの圧縮、セッションごとのモデル指定にも対応しました。回答が grounding ゲートによって書き換えられたり伏せ字にされたりすることはなくなりました。ほかに、再開可能な履歴データセットを備えたローカル市場データゲートウェイ、完了済みバックテストに対する Research Lab のコスト分析とウォークフォワード検証、Options Lab のインプライド・ボラティリティ・サーフェスと戦略比較、台湾株のバックテスト、欧州・日本の上場銘柄の市場データ、NIFTY 100 ベンチマーク、20 番目のブローカーコネクターとしての OpenAlgo（読み取り専用）を追加しました。初回起動前に `~/.vibe-trading/sessions` をバックアップしてください。ベンチマーク、RSI/ボリンジャーバンド、Alpha Zoo の結果は意図的に変わります。マージ済みプルリクエスト 127 件に加え、メンテナーのコミット経由で取り込まれたものが 28 件あり、貢献者は 35 人です（[CHANGELOG](CHANGELOG.md)）。
 
@@ -76,9 +83,6 @@
   コンテキスト圧縮後も、エージェントはキャッシュから最新の読み取り結果を復元できます。トークン推計では中日韓の文字を考慮し、Codex はコンテンツフィルターと出力長の上限を区別します。メモリーの品質追跡を有効にすると、保存に失敗した後で再試行でき、自動想起では一致する箇所がプロンプトに含まれた場合にアクセスを記録します。 [#2452](https://github.com/HKUDS/Vibe-Trading/pull/2452) · [#2437](https://github.com/HKUDS/Vibe-Trading/pull/2437) · [#2439](https://github.com/HKUDS/Vibe-Trading/pull/2439) · [#2413](https://github.com/HKUDS/Vibe-Trading/pull/2413) · [#2409](https://github.com/HKUDS/Vibe-Trading/pull/2409)
   Research Lab は、夏時間の切り替えをまたいで凍結データを再生する際に元のタイムゾーンを保持します。オプションのバックテストで日付だけを指定した満期日は、原資産の取引カレンダーに従います。ローカル CSV ではタイムスタンプの精度が混在していてもバーを保持し、CCXT の無期限先物ではキャッシュヒット時も現在のリクエストの維持証拠金ブラケットを検証します。 [#2402](https://github.com/HKUDS/Vibe-Trading/pull/2402) · [#2444](https://github.com/HKUDS/Vibe-Trading/pull/2444) · [#2331](https://github.com/HKUDS/Vibe-Trading/pull/2331) · [#2399](https://github.com/HKUDS/Vibe-Trading/pull/2399)
   時変ファクターのウェイトは観測時刻順に計算します。Risk X-Ray は最初の共通終値を初期ドローダウンの起点にし、ウェイトがゼロの銘柄をリターンのサンプルから除外します。RSI は Wilder の単純平均を初期値とし、ボリンジャーバンドには母標準偏差を使います。密度を観測できないバーではレジームを維持します。Alpha Zoo は NIFTY 100 が現時点の構成銘柄を使うことを明示します。 [#2418](https://github.com/HKUDS/Vibe-Trading/pull/2418) · [#2415](https://github.com/HKUDS/Vibe-Trading/pull/2415) · [#2429](https://github.com/HKUDS/Vibe-Trading/pull/2429) · [#2393](https://github.com/HKUDS/Vibe-Trading/pull/2393) · [#2395](https://github.com/HKUDS/Vibe-Trading/pull/2395) · [#2407](https://github.com/HKUDS/Vibe-Trading/pull/2407)
-
-<details>
-<summary>過去のニュース</summary>
 
 - **2026-11-30** 🛠️ **Stooq を米国株のデフォルト経路から除外、バックテスト・オプション・Agent の修正** — stooq.com はスクリプトからのリクエストすべてに CSV ではなく JavaScript の確認ページを返すようになったため、米国株は Yahoo の次に直接 Sina へフォールバックし、週次のデータソース健全性チェックも Stooq を確認しなくなりました。`source="stooq"` を明示すれば引き続き使えます。[#2442](https://github.com/HKUDS/Vibe-Trading/pull/2442)
   Run Detail のファクター寄与分析はベンチマークの始値バーのリターンを保持し、Options Lab の比較は共通の株式ポジションを保持します。NIFTY 100 のデータ可用性コントラクトは NSE、INR、Asia/Kolkata を報告します。`get_sec_filings` は要求されたページサイズを守り、RSSHub イベントのスコアリングは曲がった引用符やダッシュの隣の感情語も数えます。[#2432](https://github.com/HKUDS/Vibe-Trading/pull/2432) · [#2434](https://github.com/HKUDS/Vibe-Trading/pull/2434) · [#2397](https://github.com/HKUDS/Vibe-Trading/pull/2397) · [#2405](https://github.com/HKUDS/Vibe-Trading/pull/2405) · [#2392](https://github.com/HKUDS/Vibe-Trading/pull/2392)
@@ -176,7 +180,7 @@
 ## ✨ 主な機能
 
 <div align="center">
-<a href="assets/features/ja/feature-market-research-card.svg"><img src="assets/features/ja/feature-market-research-card.svg" width="50%" alt="🔍 市場調査 · 株価・開示資料・ETF の保有銘柄を調べる · DCF と同業他社の倍率で企業価値を評価 · 決算を追跡し、寄り付き前のレポートを予約"/></a><a href="assets/features/ja/feature-research-teams-card.svg"><img src="assets/features/ja/feature-research-teams-card.svg" width="50%" alt="🐝 調査チーム · 株式・クオンツ・暗号資産・リスクの計31チーム · 強気・弱気双方の論点とリスク評価を確認 · Pixel Office で調査を分担"/></a><br/>
+<a href="assets/features/ja/feature-market-research-card.svg"><img src="assets/features/ja/feature-market-research-card.svg" width="50%" alt="🔍 市場調査 · 株価・開示資料・ETF の保有銘柄を調べる · DCF と同業他社の倍率で企業価値を評価 · 決算を追跡し、寄り付き前のレポートを予約"/></a><a href="assets/features/ja/feature-research-teams-card.svg"><img src="assets/features/ja/feature-research-teams-card.svg" width="50%" alt="🐝 調査チーム · 株式・クオンツ・暗号資産・リスクの計31チーム · 強気・弱気双方の論点とリスク評価を確認"/></a><br/>
 <a href="assets/features/ja/feature-quant-lab-card.svg"><img src="assets/features/ja/feature-quant-lab-card.svg" width="50%" alt="📊 クオンツラボ · 5つのライブラリの478因子を比較 · 複数市場でバックテストし、標本外で検証 · オプションの損益・感応度とポートフォリオリスクを分析"/></a><a href="assets/features/ja/feature-trading-portfolio-card.svg"><img src="assets/features/ja/feature-trading-portfolio-card.svg" width="50%" alt="👥 取引とポートフォリオ · 20のブローカー接続に個別の取引権限 · 模擬約定を追跡し、対応する実取引に上限を設定 · シャドー口座で自分の売買ルールを再現"/></a>
 </div>
 
@@ -193,7 +197,7 @@
 | 模擬取引・取引の振り返り | `/paper-trading` で日次約定と純資産を追い、CLI の `/journal` と `/shadow` で売買を検証します。 |
 | 口座と配分を比較する | `/portfolio` で保有銘柄と配分変更案を確認します。[対応ブローカー](#ブローカー対応表) |
 | オプションと相関を調べる | `/options` で複数レッグの損益とグリークスを、`/correlation` で市場局面を調べます。 |
-| 調査を分担・定期実行する | [Swarm チーム](guides/research.md#swarm-workflows)を起動し、Pixel Office で分担するか、`/scheduled` で配信を予約します。 |
+| 調査を分担・定期実行する | [Swarm チーム](guides/research.md#swarm-workflows)を起動するか、`/scheduled` で配信を予約します。 |
 | 過去の根拠を確認する | `/research-artifacts` で日付付きの[調査履歴](guides/research.md#versioned-research-artifacts)を検索し、任意の2つのリビジョンを比較し、系列全体または選択した比較をJSONまたはMarkdownでエクスポートします。 |
 
 ## ⚡ 実行例
@@ -219,7 +223,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 
 ## 📡 データソースと自動切り替え
 
-**27種類の市場データソース**に対応。`source: "auto"` では銘柄から市場を判定し、設定順に取得を試みます。
+**26種類の市場データソース**に対応。`source: "auto"` では銘柄から市場を判定し、設定順に取得を試みます。
 
 | 市場 | 取得順 |
 |---|---|
@@ -264,7 +268,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 
 | 機能 | 用途 |
 |---|---|
-| Swarm と Pixel Office | 強気・弱気の投資委員会やクオンツチームの報告を読み、Pixel Office で担当者を決めて共有ボードに結果を記録します。 |
+| Swarm | 強気・弱気の投資委員会やクオンツチームの報告を読みます。 |
 | 定期レポート | 寄り付き前、決算、保有銘柄の点検から選び、設定済みの Slack、Telegram、メールなどへ定時配信します。 |
 | 調査履歴 | 過去の会話と実行を検索。根拠付きの結論を日付とともに保存し、投資仮説の改訂を比較できます。 |
 | 実行記録 | データソース、モデル、実行ログ、指標の根拠を調べ、約定と資産曲線から報告値を確認します。 |
@@ -547,7 +551,7 @@ Vibe-Trading に貢献してくださった皆さまに感謝します。
 - @wavebyrd — spread and swap rates for Yahoo `=X` forex pairs (#1930), and per-cent multipliers for ICE coffee, sugar and cotton (#1944)
 - @BHhhh-123 — factor neutralisation and PCA in the quant library (#1817, landed as a port)
 - @Bortlesboat — Calmar kept finite on explosive equity paths (#1901)
-- @bygordon130-hub — Pixel Office, a shared manual research-task board, and the Turkish locale (#1616)
+- @bygordon130-hub — Turkish locale (#1616)
 - @davidalmeida90 — profit factor reported as undefined when no trade lost (#1602)
 - @DrDLyuan — the equity.csv drawdown peak seeded with initial capital (#1818)
 - @Emad211 — per-channel configuration, custom providers and the Persian locale (#1264)

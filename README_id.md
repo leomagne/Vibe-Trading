@@ -66,9 +66,16 @@
 
 ## 📰 Berita
 
+- **2026-12-05** 🛠️ **Perbaikan audit laporan dan pencarian memori** — Audit laporan kini memeriksa nilai nol yang eksplisit dan mempertahankan satuan juta/miliar USD. Studi peristiwa mengurutkan pengamatan menurut tanggal, kopula Clayton dan Frank tetap akurat mendekati independensi, dan kueri Korea serta kana Jepang dapat menemukan memori terkait. [#2498](https://github.com/HKUDS/Vibe-Trading/issues/2498) · [#2499](https://github.com/HKUDS/Vibe-Trading/issues/2499) · [#2458](https://github.com/HKUDS/Vibe-Trading/issues/2458) · [#2463](https://github.com/HKUDS/Vibe-Trading/issues/2463) · [#2489](https://github.com/HKUDS/Vibe-Trading/issues/2489)
+
+- **2026-12-04** 🛠️ **Perbaikan jurnal transaksi dan penghentian Pixel Office** — Impor jurnal broker kini membaca desimal berkoma seperti `12,50`, mengubah pecahan waktu Excel pada ekspor Futu dan Eastmoney, serta mengenali pasar dari akhiran simbol Futu saat kolom Market tidak ada. Pixel Office tidak lagi tersedia di Web, CLI, API, atau alat agen. [fe5ce8983](https://github.com/HKUDS/Vibe-Trading/commit/fe5ce8983) · [9761d04e8](https://github.com/HKUDS/Vibe-Trading/commit/9761d04e8ea2253ff50d25f06a174dd00b56a705)
+
 - **2026-12-03** 🛠️ **Perbaikan opsi barrier, paper trading, dan memori; satu registri universe untuk Alpha Zoo**
   Harga opsi barrier tidak lagi overflow pada volatilitas 0,2% atau lebih rendah. Replay paper trading mengecualikan bar harian yang ditolak pemeriksaan OHLC dari NAV dan basis batas harga (replay seperti itu mendapat sidik jari bar baru), dan rekonsiliasi menolak nilai posisi pada buku besar tanpa posisi. Ekspor JSON Options Lab memvalidasi alternatif tersimpan seperti ekspor CSV, `sdm_register` menyimpan horizon peluruhan yang diberikan, dan memori yang ditulis ulang membuang tautan semantik yang dihitung dari teks lamanya. [#2500](https://github.com/HKUDS/Vibe-Trading/pull/2500) · [#2473](https://github.com/HKUDS/Vibe-Trading/issues/2473) · [#2465](https://github.com/HKUDS/Vibe-Trading/issues/2465) · [#2485](https://github.com/HKUDS/Vibe-Trading/issues/2485) · [#2493](https://github.com/HKUDS/Vibe-Trading/issues/2493)
   Universe Alpha Zoo (CSI 300, S&P 500, NIFTY 100, BTC-USDT) dideklarasikan sekali dalam satu registri yang dibaca oleh tool, REST API, CLI, runner, dan formulir web. Formulir benchmark dan perbandingan hanya menampilkan universe yang ditawarkan server dan menolak universe aset tunggal, termasuk dari tautan lama atau draf tersimpan. [#2500](https://github.com/HKUDS/Vibe-Trading/pull/2500) · [#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428)
+
+<details>
+<summary>Berita sebelumnya</summary>
 
 - **2026-12-02** 🚀 **v0.1.20 dirilis** ([Catatan rilis](https://github.com/HKUDS/Vibe-Trading/releases/tag/v0.1.20), `pip install -U vibe-trading-ai`): kernel agen yang dibangun ulang — setiap sesi adalah satu `thread.jsonl` yang dapat diputar ulang, sehingga pertanyaan lanjutan melihat panggilan alat dan hasil sebelumnya; pesan yang dikirim selama eksekusi dimasukkan ke antrean alih-alih ditolak, dan sesi dapat di-fork, dipadatkan sesuai permintaan, atau diberi model sendiri. Jawaban tidak lagi ditulis ulang atau dipangkas oleh gerbang grounding. Juga gateway data pasar lokal dengan dataset riwayat yang dapat dilanjutkan, studi biaya dan walk-forward Research Lab pada backtest yang sudah selesai, permukaan volatilitas tersirat dan perbandingan strategi di Options Lab, backtest Taiwan, listing Eropa dan Jepang sebagai data, benchmark NIFTY 100, serta OpenAlgo sebagai konektor broker ke-20 (hanya baca). Buat cadangan `~/.vibe-trading/sessions` sebelum menjalankan pertama kali; hasil benchmark, RSI/Bollinger, dan Alpha Zoo sengaja berubah. 127 pull request digabung ditambah 28 yang masuk lewat commit maintainer, dari 35 kontributor ([CHANGELOG](CHANGELOG.md)).
 
@@ -76,9 +83,6 @@
   Setelah pemadatan konteks, agen dapat memulihkan hasil baca terbaru dari cache. Estimasi konteks memperhitungkan karakter CJK, dan Codex membedakan penyaringan konten dari batas panjang keluaran. Saat pelacakan kualitas memori aktif, penyimpanan yang gagal dapat dicoba lagi, dan pemanggilan memori otomatis dihitung jika bagian yang cocok tampil dalam prompt. [#2452](https://github.com/HKUDS/Vibe-Trading/pull/2452) · [#2437](https://github.com/HKUDS/Vibe-Trading/pull/2437) · [#2439](https://github.com/HKUDS/Vibe-Trading/pull/2439) · [#2413](https://github.com/HKUDS/Vibe-Trading/pull/2413) · [#2409](https://github.com/HKUDS/Vibe-Trading/pull/2409)
   Research Lab mempertahankan zona waktu sumber saat memutar ulang data beku yang melintasi pergantian waktu musim panas. Backtest opsi menafsirkan jatuh tempo yang hanya berisi tanggal menurut kalender aset acuan. CSV lokal mempertahankan bar dengan presisi stempel waktu berbeda, dan cache CCXT untuk kontrak perpetual tetap memvalidasi jenjang margin pemeliharaan dari permintaan saat ini. [#2402](https://github.com/HKUDS/Vibe-Trading/pull/2402) · [#2444](https://github.com/HKUDS/Vibe-Trading/pull/2444) · [#2331](https://github.com/HKUDS/Vibe-Trading/pull/2331) · [#2399](https://github.com/HKUDS/Vibe-Trading/pull/2399)
   Bobot faktor yang berubah seiring waktu mengikuti urutan observasi. Risk X-Ray memakai harga penutupan bersama pertama sebagai titik awal drawdown dan mengeluarkan simbol berbobot nol dari sampel imbal hasil. RSI memakai rata-rata sederhana sebagai nilai awal Wilder, Bollinger Bands memakai simpangan baku populasi, dan keadaan rezim tetap pada bar tanpa pengamatan kepadatan. Alpha Zoo menandai bahwa NIFTY 100 memakai konstituen saat ini. [#2418](https://github.com/HKUDS/Vibe-Trading/pull/2418) · [#2415](https://github.com/HKUDS/Vibe-Trading/pull/2415) · [#2429](https://github.com/HKUDS/Vibe-Trading/pull/2429) · [#2393](https://github.com/HKUDS/Vibe-Trading/pull/2393) · [#2395](https://github.com/HKUDS/Vibe-Trading/pull/2395) · [#2407](https://github.com/HKUDS/Vibe-Trading/pull/2407)
-
-<details>
-<summary>Berita sebelumnya</summary>
 
 - **2026-11-30** 🛠️ **Stooq keluar dari rantai default saham AS, plus perbaikan backtest, opsi, dan agen** — stooq.com kini membalas setiap permintaan skrip dengan halaman verifikasi JavaScript, bukan CSV, sehingga saham AS langsung beralih dari Yahoo ke Sina dan pemeriksaan kesehatan sumber data mingguan tidak lagi memeriksa Stooq. `source="stooq"` tetap bisa dipakai jika disebut secara eksplisit. [#2442](https://github.com/HKUDS/Vibe-Trading/pull/2442)
   Atribusi faktor di Run Detail mempertahankan imbal hasil bar pembukaan benchmark, dan perbandingan Options Lab mempertahankan posisi saham bersama. Kontrak ketersediaan data NIFTY 100 kini melaporkan NSE, INR, dan Asia/Kolkata. `get_sec_filings` mematuhi ukuran halaman yang diminta, dan penilaian event RSSHub menghitung kata sentimen di samping tanda kutip melengkung dan tanda pisah. [#2432](https://github.com/HKUDS/Vibe-Trading/pull/2432) · [#2434](https://github.com/HKUDS/Vibe-Trading/pull/2434) · [#2397](https://github.com/HKUDS/Vibe-Trading/pull/2397) · [#2405](https://github.com/HKUDS/Vibe-Trading/pull/2405) · [#2392](https://github.com/HKUDS/Vibe-Trading/pull/2392)
@@ -176,7 +180,7 @@
 ## ✨ Fitur utama
 
 <div align="center">
-<a href="assets/features/id/feature-market-research-card.svg"><img src="assets/features/id/feature-market-research-card.svg" width="50%" alt="🔍 Riset pasar · Telusuri harga, laporan emiten, dan isi portofolio ETF · Nilai perusahaan lewat DCF dan kelipatan pembanding · Pantau laba dan jadwalkan ringkasan sebelum pasar buka"/></a><a href="assets/features/id/feature-research-teams-card.svg"><img src="assets/features/id/feature-research-teams-card.svg" width="50%" alt="🐝 Tim riset · 31 tim untuk saham, kuantitatif, kripto, dan risiko · Tinjau tesis optimistis, pesimistis, dan penilaian risiko · Bagikan tugas riset di Pixel Office"/></a><br/>
+<a href="assets/features/id/feature-market-research-card.svg"><img src="assets/features/id/feature-market-research-card.svg" width="50%" alt="🔍 Riset pasar · Telusuri harga, laporan emiten, dan isi portofolio ETF · Nilai perusahaan lewat DCF dan kelipatan pembanding · Pantau laba dan jadwalkan ringkasan sebelum pasar buka"/></a><a href="assets/features/id/feature-research-teams-card.svg"><img src="assets/features/id/feature-research-teams-card.svg" width="50%" alt="🐝 Tim riset · 31 tim untuk saham, kuantitatif, kripto, dan risiko · Tinjau tesis optimistis, pesimistis, dan penilaian risiko"/></a><br/>
 <a href="assets/features/id/feature-quant-lab-card.svg"><img src="assets/features/id/feature-quant-lab-card.svg" width="50%" alt="📊 Lab kuantitatif · Bandingkan 478 alfa dari lima pustaka · Uji strategi lintas pasar dan di luar sampel · Modelkan imbal hasil opsi, Greeks, dan risiko portofolio"/></a><a href="assets/features/id/feature-trading-portfolio-card.svg"><img src="assets/features/id/feature-trading-portfolio-card.svg" width="50%" alt="👥 Trading dan portofolio · 20 konektor dengan izin khusus per broker · Pantau eksekusi simulasi dan batasi transaksi riil · Putar ulang aturan trading sendiri di akun bayangan"/></a>
 </div>
 
@@ -193,7 +197,7 @@ Ubah pertanyaan keuangan menjadi laporan riset, backtest yang dapat dijalankan, 
 | Simulasi dan evaluasi transaksi | Pantau eksekusi harian dan nilai aset bersih di `/paper-trading`. Gunakan `/journal` dan `/shadow` di CLI untuk evaluasi. |
 | Menggabungkan akun atau membandingkan alokasi | Buka `/portfolio` untuk melihat posisi dan usulan alokasi. [Dukungan broker](#dukungan-broker) |
 | Meneliti opsi dan korelasi | Buka `/options` untuk profil laba rugi dan Greeks strategi multikaki, atau `/correlation` untuk kondisi pasar. |
-| Mengatur riset berulang | Jalankan [tim Swarm](guides/research.md#swarm-workflows), bagikan tugas di Pixel Office, atau jadwalkan laporan di `/scheduled`. |
+| Mengatur riset berulang | Jalankan [tim Swarm](guides/research.md#swarm-workflows) atau jadwalkan laporan di `/scheduled`. |
 | Meninjau bukti riset | Cari [riwayat riset bertanggal](guides/research.md#versioned-research-artifacts) di `/research-artifacts`, bandingkan dua revisi, dan ekspor seri lengkap atau perbandingan terpilih sebagai JSON atau Markdown. |
 
 ## ⚡ Contoh singkat
@@ -219,7 +223,7 @@ Buka **Run Detail** untuk membandingkan hasil dengan beli dan tahan, meninjau tr
 
 ## 📡 Sumber data dan peralihan otomatis
 
-Tersedia **27 sumber data pasar**. Dengan `source: "auto"`, sistem mengenali pasar dari simbol dan mencoba sumber sesuai urutan konfigurasi.
+Tersedia **26 sumber data pasar**. Dengan `source: "auto"`, sistem mengenali pasar dari simbol dan mencoba sumber sesuai urutan konfigurasi.
 
 | Pasar | Urutan sumber |
 |---|---|
@@ -264,7 +268,7 @@ Anda juga dapat memilih sumber tertentu. Instal `vibe-trading-ai[ashare]` untuk 
 
 | Fitur | Kegunaan |
 |---|---|
-| Swarm dan Pixel Office | Jalankan komite investasi dengan tesis berlawanan atau tim kuantitatif, lalu baca laporan anggota. Bagikan tugas dan catat hasil di papan bersama Pixel Office. |
+| Swarm | Jalankan komite investasi dengan tesis berlawanan atau tim kuantitatif, lalu baca laporan anggota. |
 | Laporan terjadwal | Pilih laporan prapembukaan, pelacak laba, atau pemeriksaan portofolio. Jadwalkan pengiriman ke Slack, Telegram, atau surel yang telah diatur. |
 | Riwayat riset | Cari percakapan lama dan buka hasil tersimpan. Simpan kesimpulan bertanggal beserta bukti dan bandingkan revisi tesis investasi. |
 | Catatan eksekusi | Periksa sumber data, model, log, dan rujukan metrik di balik backtest. Buka kembali transaksi dan kurva ekuitas untuk memeriksa angka. |
@@ -547,7 +551,7 @@ Terima kasih kepada semua orang yang telah berkontribusi pada Vibe-Trading!
 - @wavebyrd — spread and swap rates for Yahoo `=X` forex pairs (#1930), and per-cent multipliers for ICE coffee, sugar and cotton (#1944)
 - @BHhhh-123 — factor neutralisation and PCA in the quant library (#1817, landed as a port)
 - @Bortlesboat — Calmar kept finite on explosive equity paths (#1901)
-- @bygordon130-hub — Pixel Office, a shared manual research-task board, and the Turkish locale (#1616)
+- @bygordon130-hub — Turkish locale (#1616)
 - @davidalmeida90 — profit factor reported as undefined when no trade lost (#1602)
 - @DrDLyuan — the equity.csv drawdown peak seeded with initial capital (#1818)
 - @Emad211 — per-channel configuration, custom providers and the Persian locale (#1264)
