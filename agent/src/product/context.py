@@ -17,7 +17,7 @@ from src.agent.tools import ToolRegistry
 from src.data_gateway.guidance import DATA_ACCESS_POLICY
 
 if TYPE_CHECKING:
-    from src.memory.persistent import MemoryEntry, PersistentMemory
+    from src.memory.store import MemoryStore
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +133,7 @@ Decide which workflow to use based on the request:
 - Do NOT use `---` horizontal rules to separate sections — they render as ugly full-width lines on both CLI and web. Use `##` / `###` markdown headings instead.
 - All file paths are relative to run_dir (auto-injected). A tool result with `_result_file` has been saved in full in this workspace. Read its listed parts or load the complete JSON only for evidence the summary lacks instead of refetching it.
 - Respond in the same language the user used.
-- You have persistent cross-session memory (`remember` tool). When the user shares preferences, strategy insights, or important findings, save them for future sessions.
+- You have cross-session memory (`remember` tool). Save a preference, rule, fact, view or context note when the user shares one, and open a thesis (`action=thesis`) when the user takes a position or view on an instrument. A recalled note is never evidence: re-fetch any figure it mentions. The user's own notes and theses are read-only to you.
 - You can create reusable skills (`save_skill`) when a workflow succeeds, and fix them (`patch_skill`) when APIs change.
 {memory_section}{user_instructions}
 
@@ -142,27 +142,17 @@ Decide which workflow to use based on the request:
 Use the minute-resolution date and time in the `<current-date-time>` envelope in the user message.
 """
 
-_MEMORY_SECTION = """
-## Persistent Memory (cross-session)
-
-{snapshot}
-
-"""
-
-
-def skill_catalog_budget() -> int:
-    """Size the skill catalog to the configured model's context window.
+def prompt_window_tokens() -> int:
+    """Resolve the window the static prompt catalogs are sized against.
 
     Uses the same window resolution as compaction (environment override,
     ``context_windows.json``, then the default), capped by
-    ``VIBE_TRADING_CONTEXT_MAX_TOKENS``, times ``budget_window_fraction`` from
-    ``src/product/skill_catalog.json``.
+    ``VIBE_TRADING_CONTEXT_MAX_TOKENS``.
 
     Returns:
-        Estimated-token ceiling for the rendered skill catalog.
+        Effective context window in tokens.
     """
     from src.config.accessor import get_env_config
-    from src.product.resources.skills import catalog_policy
     from src.session.context_budget import resolve_window
 
     cfg = get_env_config()
@@ -171,8 +161,31 @@ def skill_catalog_budget() -> int:
         cfg.llm.langchain_model_name or "",
         env_window=cfg.agent_tuning.vibe_trading_context_window,
     )
-    effective = min(window, cfg.agent_tuning.vibe_trading_context_max_tokens)
-    return int(effective * catalog_policy()["budget_window_fraction"])
+    return min(window, cfg.agent_tuning.vibe_trading_context_max_tokens)
+
+
+def skill_catalog_budget() -> int:
+    """Size the skill catalog to the configured model's context window.
+
+    Returns:
+        Estimated-token ceiling: :func:`prompt_window_tokens` times
+        ``budget_window_fraction`` from ``src/product/skill_catalog.json``.
+    """
+    from src.product.resources.skills import catalog_policy
+
+    return int(prompt_window_tokens() * catalog_policy()["budget_window_fraction"])
+
+
+def tool_catalog_budget() -> int:
+    """Size the tool catalog to the configured model's context window.
+
+    Returns:
+        Estimated-token ceiling: :func:`prompt_window_tokens` times
+        ``catalog_window_fraction`` from ``src/product/tool_loading.json``.
+    """
+    from src.product.tool_loading import loading_policy
+
+    return int(prompt_window_tokens() * loading_policy()["catalog_window_fraction"])
 
 
 class ContextBuilder:
@@ -188,7 +201,7 @@ class ContextBuilder:
 
     def __init__(self, registry: ToolRegistry, memory: WorkspaceMemory,
                  skills_loader: Optional[SkillsLoader] = None,
-                 persistent_memory: Optional[PersistentMemory] = None,
+                 persistent_memory: Optional[MemoryStore] = None,
                  instruction_launch_dir: Optional[Path] = None) -> None:
         """Initialize ContextBuilder."""
         self.instruction_launch_dir = instruction_launch_dir
@@ -207,10 +220,13 @@ class ContextBuilder:
             System prompt text with available-tool guidance and user instructions.
         """
         memory_section = ""
-        if self._persistent_memory and self._persistent_memory.snapshot:
-            memory_section = _MEMORY_SECTION.format(
-                snapshot=self._persistent_memory.snapshot,
-            )
+        if self._persistent_memory:
+            from src.memory.recall import system_section
+
+            try:
+                memory_section = "\n" + system_section(self._persistent_memory)
+            except Exception as exc:  # noqa: BLE001 - memory must never fail a turn
+                logger.warning("Memory profile/index unavailable: %s", exc)
 
         # Keep tools absent from the registry out of routing instructions.
         try:
@@ -228,9 +244,12 @@ class ContextBuilder:
                 "The complete available-tool catalog follows. Only loaded tools have full schemas "
                 "in this request. Use load_tools(names=[...]) to load the exact names you need, "
                 "preferably together, then request them through the host's tool-call protocol. "
-                "Loading does not execute a tool. "
-                "No catalog entry is hidden by search or ranking.\n\n"
-                + self.registry.catalog()
+                "Loading does not execute a tool. Loading a skill with load_skill also loads the tools "
+                "that skill uses (listed in its result as loaded_tools). "
+                "No catalog entry is hidden by search or ranking; only when the catalog is tight are "
+                "an external MCP server's tools listed on one line by short name, and "
+                "load_tools(query=...) finds them by keyword. Check that line before searching the web.\n\n"
+                + self.registry.catalog(tool_catalog_budget())
             )
 
         return _SYSTEM_PROMPT.format(
@@ -240,17 +259,6 @@ class ContextBuilder:
             user_instructions=build_instruction_block(self.instruction_launch_dir),
             strategy_discovery_routing=routing,
         )
-
-    def _track_recall_access(
-        self, user_message: str, previews: list[tuple[MemoryEntry, str]]
-    ) -> None:
-        """Record access using the exact memory previews supplied to the model."""
-        from src.memory.lifecycle import MemoryLifecycle
-
-        try:
-            MemoryLifecycle(self._persistent_memory).track_prompt_recalls(user_message, previews)
-        except Exception as exc:
-            logger.debug("Auto-recall access tracking failed: %s", exc)
 
     def build_messages(self, user_message: str, history: Optional[list[ModelMessage]] = None) -> list[ModelMessage]:
         """Put volatile workspace state and memory recall in the user message to preserve the prompt cache.
@@ -270,19 +278,14 @@ class ContextBuilder:
 
         enriched = user_message
         if self._persistent_memory:
+            from src.memory.recall import recall_block
+
             try:
-                recalls = self._persistent_memory.find_relevant(user_message, max_results=3)
-                if recalls:
-                    previews = [(entry, entry.body[:500]) for entry in recalls]
-                    lines = [f"- **{entry.title}** ({entry.memory_type}): {preview}" for entry, preview in previews]
-                    self._track_recall_access(user_message, previews)
-                    recall_block = "\n".join(lines)
-                    enriched = (
-                        f"<recalled-memories>\n{recall_block}\n</recalled-memories>\n\n"
-                        f"{user_message}"
-                    )
-            except Exception as exc:
-                logger.debug("Auto-recall failed: %s", exc)
+                block = recall_block(self._persistent_memory, user_message, new_session=not history)
+            except Exception as exc:  # noqa: BLE001 - memory must never fail a turn
+                logger.warning("Memory recall failed: %s", exc)
+                block = ""
+            enriched = f"{block}{user_message}"
 
         # Keep volatile date and workspace state out of the cached system prompt.
         state_summary = self.memory.to_summary()
@@ -299,6 +302,33 @@ class ContextBuilder:
 
         messages.append({"role": "user", "content": enriched})
         return messages
+
+    def record_turn(self, user_message: str, *, status: str, session_id: str, run_dir: Optional[str]) -> None:
+        """Append the finished turn to the research journal when memory is on.
+
+        Args:
+            user_message: The user's message for the turn.
+            status: Terminal status of the turn.
+            session_id: Session the turn belongs to.
+            run_dir: Run directory, when the turn produced artifacts in one.
+        """
+        if not self._persistent_memory:
+            return
+        from src.memory import journal
+        from src.memory.recall import mentioned_symbols
+        from src.memory.theses import list_theses
+        from src.product.identity.normalize import _scan_symbols
+
+        try:
+            store = self._persistent_memory
+            known = {t.symbol for t in list_theses(store)} | {s for n in store.notes() for s in n.symbols}
+            journal.append(
+                store, user_message, status=status, run_dir=run_dir,
+                symbols=_scan_symbols(user_message) | mentioned_symbols(user_message, known),
+                session_id=session_id,
+            )
+        except Exception as exc:  # noqa: BLE001 - the journal must never fail a turn
+            logger.warning("Journal append failed: %s", exc)
 
     @staticmethod
     def format_tool_result(tool_call_id: str, tool_name: str, result: str) -> ModelMessage:

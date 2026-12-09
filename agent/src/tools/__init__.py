@@ -27,7 +27,7 @@ from src.agent.tools import BaseTool, FileBoundTool, ToolRegistry
 if TYPE_CHECKING:
     from src.product.resources.hooks import HookManager
     from src.config.schema import AgentConfig
-    from src.memory.persistent import PersistentMemory
+    from src.memory.store import MemoryStore
 
 logger = logging.getLogger(__name__)
 
@@ -121,7 +121,7 @@ def session_bound_tool_classes() -> frozenset[type[BaseTool]]:
 def build_registry(
     *,
     policy: ToolPolicy,
-    persistent_memory: "PersistentMemory | None" = None,
+    persistent_memory: "MemoryStore | None" = None,
     include_shell_tools: bool = False,
     agent_config: "AgentConfig | None" = None,
     session_id: str | None = None,
@@ -144,7 +144,7 @@ def build_registry(
     without affecting local tools or other MCP servers.
 
     Args:
-        persistent_memory: Shared PersistentMemory instance. Injected into
+        persistent_memory: Shared MemoryStore instance. Injected into
             tools that need it (e.g. RememberTool) so all tools share one
             instance instead of each creating their own.
         include_shell_tools: Whether to include tools that execute shell
@@ -473,13 +473,35 @@ def build_swarm_registry(
         background_scope=background_scope,
         _mcp_server_tool_name_segments=swarm_local_server_names,
     )
-    return _filter_registry(
+    filtered = _filter_registry(
         full,
         tool_names,
         include_shell_tools=include_shell_tools,
         skill_allowlist=skill_allowlist,
         excluded=lambda tool: is_trading_state_tool(tool, include_unclassified_remote=False),
     )
+    _add_identity_resolver(full, filtered)
+    return filtered
+
+
+def _add_identity_resolver(full: ToolRegistry, filtered: ToolRegistry) -> None:
+    """Give a worker that can name an instrument the tool that resolves one.
+
+    A worker's request is agent-written, so its identity ledger seeds no symbol
+    from it and every symbol must be resolved through ``search_symbol``. Without
+    the resolver each data call is refused with ``identity_required`` (#2512).
+    """
+    from src.product.identity.authorization import _SYMBOL_ARGUMENT_KEYS
+    from src.product.identity.ledger import _RESOLVER_TOOL
+
+    resolver = full.get(_RESOLVER_TOOL)
+    if resolver is None or filtered.get(_RESOLVER_TOOL) is not None:
+        return
+    for name in filtered.tool_names:
+        properties = (getattr(filtered.get(name), "parameters", None) or {}).get("properties") or {}
+        if any(str(key).casefold() in _SYMBOL_ARGUMENT_KEYS for key in properties):
+            filtered.register(resolver)
+            return
 
 
 def _prune_agent_config_for_swarm_tools(

@@ -22,8 +22,59 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   `package.json`, which the new package no longer exports.
 - CI: docker/login-action 4.8.0.
 
+### Changed
+
+- **Memory is rebuilt around the user and their investment theses.** Everything
+  lives in `~/.vibe-trading/memory/` as plain files:
+  - `USER.md`, your profile and standing rules. Only you edit it
+    (`vibe-trading memory edit profile`); every session reads it.
+  - `notes/`: preferences, rules, facts, views and context. Each note records
+    who saved it, in which session, and which tools ran before it was saved.
+    Facts are flagged STALE after 90 days, context notes after 30 and views
+    after 14.
+  - `theses/`: one file per instrument. The entry price is fetched, never
+    typed by the model. Reviews at 1, 3 and 6 months use only closes up to the
+    review date, against the market's default benchmark, and each row is
+    written once.
+  - `journal/`: one line per finished turn. A new session sees the last few
+    lines. Forgetting a note also blanks the journal lines of the turn that
+    saved it, so the forgotten fact does not come back through the journal.
+
+  Sessions saving at the same time no longer lose notes: the API server runs
+  sessions on threads, and a shared temporary file name made 341 of 800
+  concurrent saves fail in a stress test. The index the model sees is rebuilt
+  from the files, so an older listing written by a slower process never hides a
+  note.
+
+  Notes and theses you wrote or edited are read-only to the agent. Text that
+  looks like a credential, a card number or a passport / national ID / SSN
+  number is refused. Recalled memory reaches
+  the model in the user message under a "not evidence" header; the profile and
+  index stay in the cached system prompt. The scheduled job
+  `system:thesis-review` (weekdays 22:30 UTC) writes due reviews, and the
+  pre-market brief and portfolio checkup playbooks read your rules and open
+  theses. New CLI commands: `vibe-trading memory edit` and
+  `vibe-trading memory theses`; `memory list --type` is now `--kind`.
+
+  Existing notes are moved on first start. The originals are copied to
+  `memory/archive/pre-20261209/`. A note carrying the old `remember` tool's
+  `quality_score` stamp stays the agent's; any other note, including one an
+  older release wrote without that stamp, becomes yours and read-only to the
+  agent.
+
 ### Removed
 
+- Removed the Stooq US-equity loader. stooq.com has answered every scripted
+  request with a JavaScript challenge page since 2026-11, so it had served no
+  data since leaving the default chain. Configurations naming
+  `source: "stooq"` should use `auto` or another US source such as `yahoo`.
+- Removed the memory lifecycle layer: quality scoring, decay, garbage
+  collection, the type subdirectories, semantic links, compression, the FTS
+  index (`memory_index.db`, no longer written) and the
+  `system:memory-consolidation` job, which is cancelled at startup. The
+  `VT_MEMORY*` variables are ignored. Recall over a few thousand notes stays
+  fast without the index: parsed notes are cached by file modification time
+  (5,000 notes: about 220 ms for the first recall, about 60 ms after that).
 - Removed the mootdx A-share loader and skill. For old configurations using
   `source: "mootdx"`, choose `source: "auto"` or an explicit source such as
   `tencent`. The default A-share source order is unchanged.

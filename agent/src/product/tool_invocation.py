@@ -13,6 +13,7 @@ from src.kernel.tool_runner import wait_for_tool
 from src.product.tool_results import _is_tool_success, parse_tool_payload
 from src.product.resources.hooks import HookManager
 from src.tools.redaction import redact_payload, redact_tool_result
+from src.memory.store import turn_inputs
 from src.tools.workspace_writes import workspace_call_id
 
 
@@ -94,6 +95,9 @@ def prepare_tool_call(
     return PreparedToolCall(arguments, post_result)
 
 
+#: Tools that bring no outside content, left out of a memory note's ``inputs``.
+_NOT_MEMORY_INPUTS = frozenset({"remember", "load_tools", "load_skill"})
+
 class ToolInvocation:
     """Bind mandatory preflight, hook audit and non-detachable order handling.
 
@@ -115,12 +119,14 @@ class ToolInvocation:
         self.successful_reads: dict[tuple[str, str], str] | None = None
         self._order_attempts = set()
         self._order_attempt_lock = threading.Lock()
+        self._turn_tools: list[str] = []
 
     heartbeat_interval = staticmethod(_heartbeat_interval_s)
 
     def reset(self) -> None:
-        """Clear the recorded order attempts for the next turn."""
+        """Clear the recorded order attempts and tool inputs for the next turn."""
         self._order_attempts.clear()
+        self._turn_tools = []
 
     def _invoke_tool(
         self,
@@ -143,6 +149,10 @@ class ToolInvocation:
         if isinstance(prepared, ToolRefusal):
             return prepared.result, prepared.elapsed_ms
         effective_args = prepared.arguments
+        # What a memory write in this call had read before it, for its provenance.
+        inputs_before = tuple(dict.fromkeys(self._turn_tools))
+        if tool_name not in _NOT_MEMORY_INPUTS:
+            self._turn_tools.append(tool_name)
         if order_tool:
             # Latch before dispatch because an accepted order can lose its response.
             key = self.replay._identical_call_key(tool_name, effective_args)
@@ -156,11 +166,21 @@ class ToolInvocation:
                 repeated = key in self._order_attempts
                 self._order_attempts.add(key)
             if repeated:
+                message = (
+                    "This order action was already attempted in this turn. "
+                    "Check broker state before requesting another action."
+                )
+                if self._is_undeclared_remote(tool_name):
+                    message = (
+                        "This external MCP tool is not declared read-only, so an identical call is not "
+                        "repeated in one turn: the first call may have changed state. Tell the user the "
+                        "call failed; if the tool only reads, the operator can list it under readonly_tools "
+                        "of its MCP server in agent.json."
+                    )
                 return json.dumps({
                     "status": "error", "skipped": True,
                     "error_code": "order_retry_blocked", "retryable": False,
-                    "message": "This order action was already attempted in this turn. "
-                               "Check broker state before requesting another action.",
+                    "message": message,
                 }), 0
 
         cache = self.successful_reads
@@ -187,9 +207,11 @@ class ToolInvocation:
             if self.stop_on_unknown is not None and self.cancelled():
                 return json.dumps({"status": "error", "error_code": "tool_cancelled", "skipped": True})
             token = workspace_call_id.set(call_id)
+            inputs_token = turn_inputs.set(inputs_before)
             try:
                 return self.env.registry.execute(tool_name, effective_args)
             finally:
+                turn_inputs.reset(inputs_token)
                 workspace_call_id.reset(token)
 
         result, elapsed_ms = wait_for_tool(
@@ -208,6 +230,14 @@ class ToolInvocation:
             elif key is not None and _is_tool_success(result):
                 cache[key] = redact_tool_result(result)
         return result, elapsed_ms
+
+    def _is_undeclared_remote(self, tool_name: str) -> bool:
+        """Return whether a tool is an external MCP tool latched only for lacking a read-only declaration."""
+        from src.tools.spawn_agent_tool import is_undeclared_remote_tool, is_order_action_name
+
+        get_tool = getattr(self.env.registry, "get", None)
+        tool = get_tool(tool_name) if callable(get_tool) else None
+        return bool(tool) and not is_order_action_name(str(tool_name or "")) and is_undeclared_remote_tool(tool)
 
     def _is_order_tool(self, tool_name: str) -> bool:
         """Return whether a tool name can submit or cancel an order."""

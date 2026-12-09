@@ -36,7 +36,7 @@ _TRADING_DAYS = {
     "gildata": 252,
     # US / international equity
     "yahoo": 252, "finnhub": 252, "alphavantage": 252, "tiingo": 252,
-    "fmp": 252, "stooq": 252, "longbridge": 252,
+    "fmp": 252, "longbridge": 252,
     # resampling sources (local files / paid data — interval depends on source
     # data granularity; model as US equity session as a conservative default)
     "local": 252,
@@ -59,7 +59,7 @@ _TRADING_DAYS = {
 _BARS_PER_DAY = {
     #  --- US/international equity (6.5h session) ---
     "1m":  {"yfinance": 390, "yahoo": 390, "finnhub": 390, "alphavantage": 390,
-            "tiingo": 390, "fmp": 390, "stooq": 390, "longbridge": 390,
+            "tiingo": 390, "fmp": 390, "longbridge": 390,
             "local": 390,
             # A-share equity (4.0h session)
             "tushare": 240, "gildata": 240, "akshare": 240, "baostock": 240, "tencent": 240,
@@ -77,7 +77,7 @@ _BARS_PER_DAY = {
             "b3_cotahist": 420,
             },
     "5m":  {"yfinance": 78,  "yahoo": 78,  "finnhub": 78,  "alphavantage": 78,
-            "tiingo": 78,  "fmp": 78,  "stooq": 78,  "longbridge": 78,
+            "tiingo": 78,  "fmp": 78,  "longbridge": 78,
             "local": 78,
             "tushare": 48, "gildata": 48,  "akshare": 48,  "baostock": 48,  "tencent": 48,
             "eastmoney": 48,  "sina": 48,  "futu": 48,
@@ -90,7 +90,7 @@ _BARS_PER_DAY = {
             "b3_cotahist": 84,
             },
     "15m": {"yfinance": 26,  "yahoo": 26,  "finnhub": 26,  "alphavantage": 26,
-            "tiingo": 26,  "fmp": 26,  "stooq": 26,  "longbridge": 26,
+            "tiingo": 26,  "fmp": 26,  "longbridge": 26,
             "local": 26,
             "tushare": 16, "gildata": 16,  "akshare": 16,  "baostock": 16,  "tencent": 16,
             "eastmoney": 16,  "sina": 16,  "futu": 16,
@@ -103,7 +103,7 @@ _BARS_PER_DAY = {
             "b3_cotahist": 28,
             },
     "30m": {"yfinance": 13,  "yahoo": 13,  "finnhub": 13,  "alphavantage": 13,
-            "tiingo": 13,  "fmp": 13,  "stooq": 13,  "longbridge": 13,
+            "tiingo": 13,  "fmp": 13,  "longbridge": 13,
             "local": 13,
             "tushare": 8, "gildata": 8,   "akshare": 8,   "baostock": 8,   "tencent": 8,
             "eastmoney": 8,   "sina": 8,   "futu": 8,
@@ -116,7 +116,7 @@ _BARS_PER_DAY = {
             "b3_cotahist": 14,
             },
     "1H":  {"yfinance": 7,   "yahoo": 7,   "finnhub": 7,   "alphavantage": 7,
-            "tiingo": 7,   "fmp": 7,   "stooq": 7,   "longbridge": 7,
+            "tiingo": 7,   "fmp": 7,   "longbridge": 7,
             "local": 7,
             "tushare": 4, "gildata": 4,   "akshare": 4,   "baostock": 4,   "tencent": 4,
             "eastmoney": 4,   "sina": 4,   "futu": 4,
@@ -129,7 +129,7 @@ _BARS_PER_DAY = {
             "b3_cotahist": 7,
             },
     "4H":  {"yfinance": 2,   "yahoo": 2,   "finnhub": 2,   "alphavantage": 2,
-            "tiingo": 2,   "fmp": 2,   "stooq": 2,   "longbridge": 2,
+            "tiingo": 2,   "fmp": 2,   "longbridge": 2,
             "local": 2,
             "tushare": 1,   "gildata": 1,  "akshare": 1,   "baostock": 1,   "tencent": 1,
             "eastmoney": 1,   "sina": 1,   "futu": 1,
@@ -142,7 +142,7 @@ _BARS_PER_DAY = {
             "b3_cotahist": 2,
             },
     "1D":  {"yfinance": 1,   "yahoo": 1,   "finnhub": 1,   "alphavantage": 1,
-            "tiingo": 1,   "fmp": 1,   "stooq": 1,   "longbridge": 1,
+            "tiingo": 1,   "fmp": 1,   "longbridge": 1,
             "local": 1,
             "tushare": 1,   "gildata": 1,  "akshare": 1,   "baostock": 1,   "tencent": 1,
             "eastmoney": 1,   "sina": 1,   "futu": 1,
@@ -206,6 +206,19 @@ def calc_bars_per_year(interval: str = "1D", source: str = "tushare") -> int:
     trading_days = _TRADING_DAYS.get(source_key, 252)
     bars_per_day = _BARS_PER_DAY.get(interval_key, {}).get(source_key, 1)
     return trading_days * bars_per_day
+
+
+def trading_days_per_year(source: str | None) -> int:
+    """Trading days a year for a data source, 252 when the source is unknown.
+
+    Args:
+        source: Data source name; aliases resolve like ``calc_bars_per_year``.
+
+    Returns:
+        Trading days per year.
+    """
+    key = str(source or "").strip().lower()
+    return _TRADING_DAYS.get(_SOURCE_ALIASES.get(key, key), 252)
 
 
 def effective_bars_per_year(index: Any, default: int = 252) -> int:
@@ -670,6 +683,7 @@ def calc_metrics(
     bench_ret: Optional[pd.Series] = None,
     positions: Optional[pd.DataFrame] = None,
     turnover_series: Optional[pd.Series] = None,
+    bars_per_day: float = 1.0,
 ) -> Dict[str, Any]:
     """Full set of performance metrics.
 
@@ -684,6 +698,9 @@ def calc_metrics(
             turnover fallback when ``turnover_series`` is not supplied.
         turnover_series: Actual per-bar execution turnover (optional). When
             supplied, it takes precedence over position-implied turnover.
+        bars_per_day: Bars per trading day, to report ``avg_holding_days`` in
+            days (24 for 1H crypto, 1/5 for weekly equity bars). The default
+            1.0 leaves it in bars, which is days for daily bars.
 
     Returns:
         Metrics dictionary (compatible with daily_portfolio format).
@@ -833,7 +850,11 @@ def calc_metrics(
         "profit_loss_ratio": trade_stats["profit_loss_ratio"],
         "profit_factor": trade_stats["profit_factor"],
         "max_consecutive_loss": trade_stats["max_consecutive_loss"],
-        "avg_holding_days": trade_stats["avg_holding_bars"],
+        "avg_holding_days": (
+            round(trade_stats["avg_holding_bars"] / bars_per_day, 2)
+            if bars_per_day > 0 and bars_per_day != 1.0
+            else trade_stats["avg_holding_bars"]
+        ),
         "trade_count": len(trades),
         "benchmark_return": round(bench_return, 6),
         "excess_return": round(excess, 6),
