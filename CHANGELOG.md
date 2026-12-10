@@ -5,6 +5,19 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Server and `vibe-trading run` startup no longer contact OKX or Yahoo. The
+  preflight table only printed those probes, and nothing read them; a data
+  source is tried when a request needs it. From mainland China `www.okx.com`
+  resolves through `awscn.okpool.top`, which security software flagged as a
+  trojan when the Docker image started (#2178). The LLM provider is now the
+  only service the preflight contacts.
+- The package now requires Python 3.11–3.14 (`requires-python = ">=3.11,<3.15"`).
+  `vibe-trading serve` crashed with a segmentation fault at startup on Python
+  3.15.2 (#2472), a version CI does not run, so pip now refuses 3.15 with a
+  clear message instead. The 3.14 classifier, which CI already tests, is added.
+
 ### Security
 
 - Refreshed the Python locks (`requirements-lock.txt`, the channels lock and
@@ -64,6 +77,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
+- Removed the research autopilot: `run_research_autopilot`,
+  `generate_backtest_config`, `scaffold_signal_engine` and
+  `link_autopilot_backtest`, and the research goals it opened. The agent writes
+  `config.json` and `code/signal_engine.py` itself (the strategy-dev-manager
+  skill shows how), and `link_backtest` now reads metrics and validation
+  results from the run's `run_card.json` when `metrics` is omitted. First step
+  of #2518.
 - Removed the Stooq US-equity loader. stooq.com has answered every scripted
   request with a JavaScript challenge page since 2026-11, so it had served no
   data since leaving the default chain. Configurations naming

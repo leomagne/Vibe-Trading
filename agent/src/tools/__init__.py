@@ -91,9 +91,8 @@ def session_bound_tool_classes() -> frozenset[type[BaseTool]]:
     whoever calls it.
 
     Returns:
-        The goal tools, the research autopilot and scheduled research.
+        The goal tools, scheduled research, plan, ask_user and project_write.
     """
-    from src.tools.autopilot_tool import RunResearchAutopilotTool
     from src.tools.goal_tool import (
         AddGoalEvidenceTool,
         GetResearchGoalTool,
@@ -103,6 +102,7 @@ def session_bound_tool_classes() -> frozenset[type[BaseTool]]:
     )
     from src.tools.scheduled_research_tool import ScheduledResearchTool
     from src.tools.plan_tool import PlanTool
+    from src.tools.project_tool import ProjectWriteTool
     from src.tools.ask_user_tool import AskUserTool
 
     return frozenset({
@@ -111,10 +111,10 @@ def session_bound_tool_classes() -> frozenset[type[BaseTool]]:
         AddGoalEvidenceTool,
         UpdateResearchGoalStatusTool,
         UpdateResearchGoalTool,
-        RunResearchAutopilotTool,
         ScheduledResearchTool,
         PlanTool,
         AskUserTool,
+        ProjectWriteTool,
     })
 
 
@@ -459,6 +459,7 @@ def build_swarm_registry(
         ToolRegistry containing the whitelist intersection of local tools
         and any operator-surfaced MCP tools.
     """
+    from src.tools.project_tool import ProjectWriteTool
     from src.tools.spawn_agent_tool import is_trading_state_tool
 
     swarm_agent_config, swarm_local_server_names = _prune_agent_config_for_swarm_tools(
@@ -478,7 +479,10 @@ def build_swarm_registry(
         tool_names,
         include_shell_tools=include_shell_tools,
         skill_allowlist=skill_allowlist,
-        excluded=lambda tool: is_trading_state_tool(tool, include_unclassified_remote=False),
+        # A node runs with no session, so a project write would carry no
+        # provenance; nodes keep the read-only ``project`` tool (#2518).
+        excluded=lambda tool: (is_trading_state_tool(tool, include_unclassified_remote=False)
+                               or isinstance(tool, ProjectWriteTool)),
     )
     _add_identity_resolver(full, filtered)
     return filtered

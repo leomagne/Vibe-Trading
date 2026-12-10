@@ -66,14 +66,16 @@
 
 ## 📰 Berita
 
+- **2026-12-10** 🗂️ **Proyek riset, plus perbaikan backtest dan data** — Setiap topik riset kini menjadi proyek di `~/.vibe-trading/projects/` yang menyimpan idenya (hipotesis, strategi, faktor), catatan, dan tautan ke backtest, tesis, serta tujuan di baliknya. Hipotesis, penyimpanan strategi, penemuan strategi, dan artefak riset digabung ke dalamnya, dan 17 alat risetnya menjadi dua, `project` dan `project_write`; alat autopilot riset dihapus, dan agen menulis sendiri konfigurasi serta kode sinyal strategi. Sesi Web atau CLI bergabung ke proyek saat pertama kali menulis riset; pertanyaan dan backtest biasa tidak pernah bergabung. Proyek memiliki halaman Web, rute REST, perintah `vibe-trading project`, dan alat MCP. Data yang ada diimpor sekali ke proyek bernama "Imported", id lama tetap berlaku, dan penyimpanan lama tidak diubah. Dalam pengujian kami, agen lebih sering memilih tindakan pertama yang tepat (82–85% dibanding 77–78%, dan 83% dibanding 63–71% pada set yang disisihkan) dengan biaya input yang sama. Perbaikan: posisi forex, sendiri maupun dalam pool lintas pasar, kini di-stop-out pada level marginnya (`stop_out_level` baru, bawaan 0,5) alih-alih berlanjut ke ekuitas negatif; riwayat harian Tushare dipaginasi mundur sampai tanggal mulai, bukan hanya 2.000 baris terbaru; permintaan intraday broker India dan linimasa korelasi dihitung dalam bar; risk X-ray campuran kripto dan saham tidak lagi kehilangan pergerakan akhir pekan; komisi khusus futures Tiongkok dikenakan pada nilai nosional kontrak; rata-rata hari kepemilikan dihitung dalam hari pada backtest intraday; nilai terminal metode exit multiple didiskon pada akhir tahun terakhir; dan node swarm kembali dapat mengenali simbol serta mengambil data pasar. Saat mulai, aplikasi tidak lagi menghubungi OKX atau Yahoo, sumber Stooq dihapus (25 sumber), paket memerlukan Python di bawah 3.15, dan pemanggilan memori tidak lagi cocok karena kata "on" atau "no". [#2522](https://github.com/HKUDS/Vibe-Trading/pull/2522) · [#2523](https://github.com/HKUDS/Vibe-Trading/issues/2523) · [#2520](https://github.com/HKUDS/Vibe-Trading/issues/2520) · [#2472](https://github.com/HKUDS/Vibe-Trading/issues/2472)
+
 - **2026-12-09** 🧠 **Memori dibangun ulang di sekitar aturan dan tesis investasi Anda** — Memori lintas sesi kini berupa file biasa di `~/.vibe-trading/memory/`. `USER.md` menyimpan profil dan aturan Anda; agen hanya membacanya dan tidak pernah mengubahnya. Setiap catatan mencatat sesi dan alat yang menghasilkannya. `theses/` menyimpan satu tesis investasi per instrumen, dengan harga masuk yang diambil oleh alat dan tinjauan 1/3/6 bulan yang hanya memakai harga hingga tanggal tinjauan. Jurnal satu baris per giliran membuat sesi baru bisa melihat apa yang terakhir Anda kerjakan. Catatan yang Anda tulis tidak bisa diubah agen; kredensial, nomor kartu, serta nomor paspor atau KTP ditolak; fakta ditandai usang setelah 90 hari, catatan konteks setelah 30 hari, dan pandangan setelah 14 hari; memori yang dipanggil diberi label bukan bukti. Pada soal konsultasi keuangan PersonaMem, memori baru menjawab benar sekitar 71% dibanding 57% untuk memori lama, dan dalam uji multisesi kami memakai input 13% lebih sedikit. `vibe-trading memory edit` dan `vibe-trading memory theses` ditambahkan. Catatan lama dimigrasikan saat pertama kali dijalankan, dengan cadangan; lapisan skor, peluruhan, dan konsolidasi lama serta pengaturan `VT_MEMORY*` dihapus. [9eb6a6b97](https://github.com/HKUDS/Vibe-Trading/commit/9eb6a6b9757dd7f033003344164a1d4be5975cce) · [673ff8b8f](https://github.com/HKUDS/Vibe-Trading/commit/673ff8b8fb37732429e203ad6b4cf2fb219239c4)
 
 - **2026-12-08** 🧰 **Tool dimuat saat dibutuhkan, percobaan ulang MCP eksternal, dan perbaikan penyaringan Hong Kong** — Agen kini memulai dari katalog yang menjelaskan setiap tool dalam satu kalimat dan baru memuat definisi lengkap sebuah tool saat membutuhkannya; memuat skill juga memuat tool yang disebutkan skill itu, dan `load_tools` dapat mencari katalog dengan kata kunci. Dalam pengujian kami pada jendela konteks 16K, satu proses memakai input 43% lebih sedikit dan selesai 36% lebih cepat, dengan kualitas jawaban yang sama pada jendela 128K. Server MCP eksternal yang memiliki banyak tool ditampilkan dalam satu baris berisi nama pendek tool-nya. Pengaturan server baru `readonlyTools` menyatakan tool sebagai hanya-baca sehingga dapat dicoba ulang setelah galat sementara; tool eksternal lainnya tetap tidak diulang dalam satu giliran. Universe Hong Kong pada `screen_market` tidak lagi tercampur kontrak berjangka Tiongkok daratan, dan setiap parameter tool kini memiliki deskripsi. [#2517](https://github.com/HKUDS/Vibe-Trading/pull/2517)
 
-- **2026-12-07** 🧹 **Katalog skill lebih ramping dan pembaruan keamanan dependensi** — Empat skill yang tumpang tindih digabungkan ke skill yang mencakup cakupan yang sama (`earnings-forecast` → `earnings-revision`, `macro-analysis` → `global-macro`, `perp-funding-basis` → `crypto-derivatives`, `sec-edgar` → `edgar-sec-filings`), sehingga tersisa 87; konfigurasi swarm tersimpan yang menyebut nama skill lama sebaiknya memakai nama baru. Setiap skill kini memiliki deskripsi satu baris berbahasa Inggris, dan pada jendela konteks yang lebih kecil prompt sistem hanya mencantumkan kalimat pertama atau nama saja tanpa menghilangkan satu skill pun. Pembacaan `load_skill` pertama mencantumkan file referensi skill, dan skill tidak lagi meminta agen menjalankan `pip install`. Dependensi Python, Web UI, desktop, dan wiki diperbarui untuk menutup peringatan Dependabot yang terbuka; lock Python beralih ke openai 3.x. [#2507](https://github.com/HKUDS/Vibe-Trading/pull/2507) · [#2508](https://github.com/HKUDS/Vibe-Trading/pull/2508)
-
 <details>
 <summary>Berita sebelumnya</summary>
+
+- **2026-12-07** 🧹 **Katalog skill lebih ramping dan pembaruan keamanan dependensi** — Empat skill yang tumpang tindih digabungkan ke skill yang mencakup cakupan yang sama (`earnings-forecast` → `earnings-revision`, `macro-analysis` → `global-macro`, `perp-funding-basis` → `crypto-derivatives`, `sec-edgar` → `edgar-sec-filings`), sehingga tersisa 87; konfigurasi swarm tersimpan yang menyebut nama skill lama sebaiknya memakai nama baru. Setiap skill kini memiliki deskripsi satu baris berbahasa Inggris, dan pada jendela konteks yang lebih kecil prompt sistem hanya mencantumkan kalimat pertama atau nama saja tanpa menghilangkan satu skill pun. Pembacaan `load_skill` pertama mencantumkan file referensi skill, dan skill tidak lagi meminta agen menjalankan `pip install`. Dependensi Python, Web UI, desktop, dan wiki diperbarui untuk menutup peringatan Dependabot yang terbuka; lock Python beralih ke openai 3.x. [#2507](https://github.com/HKUDS/Vibe-Trading/pull/2507) · [#2508](https://github.com/HKUDS/Vibe-Trading/pull/2508)
 
 - **2026-12-06** 🛠️ **Perbaikan dokumen SEC, penurunan strategi, dan alat data** — Pembacaan item 8-K tidak lagi terpotong oleh rujukan silang seperti "Item 9.01 of this report", mengenali judul berhuruf seperti "Item 9.01(d)", dan berhenti sebelum blok tanda tangan laporan. Penilaian penurunan strategi kini membandingkan Sharpe terbaru dengan baseline strategi itu sendiri, dan tugas swarm yang meminta file baru tanpa menyebut namanya baru selesai setelah file sejenis benar-benar ditulis. Kode Bursa Beijing 920xxx dipetakan ke `.BJ`, jalur cadangan Tushare untuk dragon-tiger mengembalikan arah kursi sebagai BUY/SELL, nilai Fear & Greed yang hilang menjadi galat alih-alih 0, contoh harmonic membedakan Bat dari Gartley, dan halaman Compare menampilkan volatilitas tiap backtest. [#2460](https://github.com/HKUDS/Vibe-Trading/issues/2460) · [#2486](https://github.com/HKUDS/Vibe-Trading/issues/2486) · [#2488](https://github.com/HKUDS/Vibe-Trading/issues/2488) · [#2471](https://github.com/HKUDS/Vibe-Trading/issues/2471) · [#2453](https://github.com/HKUDS/Vibe-Trading/issues/2453)
 
@@ -206,7 +208,7 @@ Ubah pertanyaan keuangan menjadi laporan riset, backtest yang dapat dijalankan, 
 | Menggabungkan akun atau membandingkan alokasi | Buka `/portfolio` untuk melihat posisi dan usulan alokasi. [Dukungan broker](#dukungan-broker) |
 | Meneliti opsi dan korelasi | Buka `/options` untuk profil laba rugi dan Greeks strategi multikaki, atau `/correlation` untuk kondisi pasar. |
 | Mengatur riset berulang | Jalankan [tim Swarm](guides/research.md#swarm-workflows) atau jadwalkan laporan di `/scheduled`. |
-| Meninjau bukti riset | Cari [riwayat riset bertanggal](guides/research.md#versioned-research-artifacts) di `/research-artifacts`, bandingkan dua revisi, dan ekspor seri lengkap atau perbandingan terpilih sebagai JSON atau Markdown. |
+| Simpan riset dalam proyek | Buka `/projects` untuk melihat ide, catatan bertanggal, dan hasil eksekusi yang dikumpulkan sebuah pertanyaan riset lintas sesi, bandingkan revisi catatan, dan ekspor sebagai JSON atau Markdown. Percakapan Web atau CLI bergabung ke proyek tempat penyimpanan pertamanya; Anda dapat menautkan atau melepasnya dari percakapan Web atau dengan `vibe-trading project attach`. [Proyek riset](guides/research.md#research-projects) |
 
 ## ⚡ Contoh singkat
 
@@ -227,7 +229,7 @@ Buka **Run Detail** untuk membandingkan hasil dengan beli dan tahan, meninjau tr
 | Siapkan data | Ambil data kandil historis BTC-USDT dan periksa sumber serta tanggalnya. |
 | Jalankan | Tulis strategi lalu jalankan backtest. Direktori hasil menyimpan strategi, transaksi, dan kurva ekuitas. |
 | Validasi | Bandingkan dengan beli dan tahan. Periksa perputaran, penurunan, dan peringatan validasi bersama imbal hasil. |
-| Tinjau kembali | Buka hasil tersimpan atau ubah parameter. Anda juga dapat menyimpan kesimpulan bertanggal dan merevisinya ketika ada bukti baru. |
+| Tinjau kembali | Buka hasil tersimpan atau ubah parameter. Simpan kesimpulan ke proyek riset dan revisi ketika ada bukti baru. |
 
 ## 📡 Sumber data dan peralihan otomatis
 
@@ -261,7 +263,7 @@ Anda juga dapat memilih sumber tertentu. Instal `vibe-trading-ai[ashare]` untuk 
 | Mesin backtest | Modelkan batas harga saham A, biaya pendanaan kripto, atau margin kontrak berjangka. Gunakan modal bersama lintas pasar dan periksa setiap eksekusi. |
 | Lab opsi | Susun spread per kaki, bandingkan hasil saat jatuh tempo dan Greeks, lalu uji perubahan harga spot dan volatilitas tersirat. Ekspor permintaan dan hasil analisis yang persis sebagai JSON atau seluruh grid jatuh tempo dan skenario sebagai CSV. Alat `options_strategy_compare` agent/MCP membandingkan hingga empat strategi pada grid spot/IV yang sama dengan P&L relatif terhadap baseline. |
 | Risiko portofolio | Periksa drawdown, VaR, dan expected shortfall. Pisahkan pengaruh alokasi dan pemilihan saham lewat atribusi Brinson dan lihat perubahan korelasi pasar. |
-| Pemantauan strategi | Daftarkan strategi beserta bukti dan pantau perubahan rasio Sharpe atau koefisien informasi faktor saat hasil baru masuk. |
+| Pemantauan strategi | Simpan strategi atau faktor sebagai ide dalam proyek riset. Backtest yang diberi id-nya membentuk riwayat pengukuran, pemindaian penurunan menandai rasio Sharpe atau koefisien informasi yang melemah, dan strategi tersimpan hanya direkomendasikan dengan bukti per rezim pasar yang memadai dan baru. |
 
 ### Akun dan transaksi
 
@@ -278,7 +280,7 @@ Anda juga dapat memilih sumber tertentu. Instal `vibe-trading-ai[ashare]` untuk 
 |---|---|
 | Swarm | Jalankan komite investasi dengan tesis berlawanan atau tim kuantitatif, lalu baca laporan anggota. |
 | Laporan terjadwal | Pilih laporan prapembukaan, pelacak laba, atau pemeriksaan portofolio. Jadwalkan pengiriman ke Slack, Telegram, atau surel yang telah diatur. |
-| Riwayat riset | Cari percakapan lama dan buka hasil tersimpan. Simpan kesimpulan bertanggal beserta bukti dan bandingkan revisi tesis investasi. |
+| Riwayat riset | Cari percakapan lama dan buka hasil tersimpan. Simpan kesimpulan bertanggal beserta bukti ke proyek riset dan bandingkan revisi tesis investasi. |
 | Catatan eksekusi | Periksa sumber data, model, log, dan rujukan metrik di balik backtest. Buka kembali transaksi dan kurva ekuitas untuk memeriksa angka. |
 
 ### Dukungan broker
@@ -340,7 +342,7 @@ https://github.com/user-attachments/assets/ac79426e-f3f7-4349-b0d5-d997a2725784
 
 ## 🚀 Mulai cepat
 
-Instal paket dengan Python 3.11+, pilih penyedia model melalui panduan penyiapan, lalu buka CLI interaktif.
+Instal paket dengan Python 3.11–3.14, pilih penyedia model melalui panduan penyiapan, lalu buka CLI interaktif.
 
 ```bash
 pip install vibe-trading-ai
@@ -371,7 +373,7 @@ Jalankan `vibe-trading` untuk membuka terminal. Ketik `/help` untuk menelusuri p
 | `/show <run-id>` | Periksa hasil eksekusi tersimpan. |
 | `/pine` | Ekspor strategi sebagai indikator Pine Script. |
 
-Dari shell, `vibe-trading alpha list` menampilkan pustaka faktor dan `vibe-trading playbook list` menampilkan templat riset terjadwal.
+Dari shell, `vibe-trading alpha list` menampilkan pustaka faktor, `vibe-trading playbook list` menampilkan templat riset terjadwal, dan `vibe-trading project list` menampilkan proyek riset Anda.
 
 ## 💡 Contoh
 
@@ -444,7 +446,7 @@ Vibe-Trading adalah bagian dari ekosistem agent **[HKUDS](https://github.com/HKU
 | Bidang | Sudah tersedia | Berikutnya |
 |---|---|---|
 | Trading simulasi | Akun harian menyimpan kas, transaksi, dan nilai aset bersih lintas sesi. Simulasi terpisah memutar ulang sesi saham A per lima menit. | Pencocokan opsional berdasarkan porsi volume ([#2128](https://github.com/HKUDS/Vibe-Trading/pull/2128), draf). |
-| Riset | Kartu eksekusi merekam metrik dan bukti backtest. Riset bertanggal menyimpan riwayat revisi dan dapat dicari. | Fakta keuangan terstruktur dalam artefak riset ([#2164](https://github.com/HKUDS/Vibe-Trading/pull/2164), sedang ditinjau). |
+| Riset | Kartu eksekusi merekam metrik dan bukti backtest. Proyek riset menyimpan ide, catatan berversi (termasuk fakta keuangan terstruktur), dan hasil eksekusi yang mendasarinya lintas sesi. | Bukti per rezim dari tahap holdout, bayangan, dan live; saat ini hanya bukti backtest yang dihitung. |
 | Lab opsi | Profil laba rugi multikaki, Greeks, dan skenario spot × IV. | Grid permukaan volatilitas interaktif di `/options`. |
 
 ## Sitasi

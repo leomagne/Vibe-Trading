@@ -66,14 +66,16 @@
 
 ## 📰 뉴스
 
+- **2026-12-10** 🗂️ **리서치 프로젝트, 그리고 백테스트·데이터 수정** — 각 리서치 주제는 이제 `~/.vibe-trading/projects/` 아래의 프로젝트가 되어, 아이디어(가설·전략·팩터), 노트, 그리고 그 근거가 되는 백테스트·투자 논지·목표와의 연결을 함께 보관합니다. 가설, 전략 저장소, 전략 탐색, 리서치 산출물이 여기로 합쳐지고, 17개의 리서치 도구는 `project`와 `project_write` 두 개가 되었습니다. 리서치 autopilot 도구는 제거되었고, 전략의 설정과 시그널 코드는 Agent가 직접 작성합니다. 웹 또는 CLI 세션은 처음 리서치를 기록할 때 프로젝트에 참여하며, 일반 질문과 일반 백테스트는 참여하지 않습니다. 프로젝트에는 웹 페이지, REST 경로, `vibe-trading project` 명령, MCP 도구가 있습니다. 기존 데이터는 "Imported"라는 프로젝트로 한 번만 가져오며, 기존 id는 계속 사용할 수 있고 기존 저장소는 그대로 둡니다. 테스트에서 Agent가 첫 동작을 올바르게 고르는 비율이 높아졌고(82–85% 대 77–78%, 홀드아웃 세트에서 83% 대 63–71%), 입력 비용은 같았습니다. 수정: FX 포지션(단독이든 교차 시장 풀 안이든)은 증거금 수준에 이르면 강제 청산되어(새 설정 `stop_out_level`, 기본값 0.5) 더 이상 마이너스 자본으로 가지 않습니다. Tushare 일봉은 최근 2,000행만이 아니라 시작일까지 거슬러 페이지를 넘깁니다. 인도 브로커의 분봉 요청과 상관관계 타임라인은 달력 일수가 아니라 봉 수로 계산합니다. 암호화폐와 주식을 섞은 리스크 X-ray가 주말 변동을 빠뜨리지 않습니다. 중국 선물의 수수료 재정의는 계약 명목가 기준으로 부과됩니다. 분봉 백테스트의 평균 보유 일수는 일 단위입니다. 엑싯 멀티플 방식의 잔존가치는 마지막 해 말에 할인합니다. swarm 노드는 다시 종목을 확인하고 시세를 가져올 수 있습니다. 시작할 때 더 이상 OKX와 Yahoo에 접속하지 않고, Stooq 데이터 소스는 제거되었으며(총 25개), Python 3.15 미만이 필요하고, 메모리 회상은 "on"이나 "no"로 잘못 매칭되지 않습니다. [#2522](https://github.com/HKUDS/Vibe-Trading/pull/2522) · [#2523](https://github.com/HKUDS/Vibe-Trading/issues/2523) · [#2520](https://github.com/HKUDS/Vibe-Trading/issues/2520) · [#2472](https://github.com/HKUDS/Vibe-Trading/issues/2472)
+
 - **2026-12-09** 🧠 **규칙과 투자 논지를 중심으로 메모리 재구성** — 세션 간 메모리는 이제 `~/.vibe-trading/memory/` 아래의 일반 파일입니다. `USER.md`에는 프로필과 규칙이 저장되며, 에이전트는 읽기만 하고 수정하지 않습니다. 각 노트에는 작성한 세션과 그 전에 사용한 도구가 기록됩니다. `theses/`에는 종목마다 투자 논지 하나를 저장하며, 진입 가격은 도구로 가져오고 1/3/6개월 리뷰는 각 리뷰일까지의 가격만 사용합니다. 턴마다 한 줄씩 쓰는 저널 덕분에 새 세션에서도 지난번 작업을 알 수 있습니다. 사용자가 작성한 노트는 에이전트가 바꿀 수 없고, 자격 증명·카드 번호·여권 번호와 신분증 번호는 저장을 거부하며, 사실은 90일, 배경 노트는 30일, 견해는 14일이 지나면 오래된 것으로 표시되고, 불러온 메모리에는 증거가 아니라고 명시됩니다. PersonaMem의 금융 상담 문항에서 새 메모리의 정답률은 약 71%로 기존 메모리의 57%보다 높았고, 다중 세션 테스트에서 입력이 13% 줄었습니다. `vibe-trading memory edit`와 `vibe-trading memory theses`가 추가되었습니다. 기존 노트는 첫 실행 때 백업과 함께 이전되며, 기존의 점수·감쇠·통합 계층과 `VT_MEMORY*` 설정은 제거되었습니다. [9eb6a6b97](https://github.com/HKUDS/Vibe-Trading/commit/9eb6a6b9757dd7f033003344164a1d4be5975cce) · [673ff8b8f](https://github.com/HKUDS/Vibe-Trading/commit/673ff8b8fb37732429e203ad6b4cf2fb219239c4)
 
 - **2026-12-08** 🧰 **필요할 때 로드되는 도구, 외부 MCP 재시도, 홍콩 종목 스크리닝 수정** — 에이전트는 모든 도구를 한 문장씩 소개하는 카탈로그에서 시작해, 필요할 때만 도구의 전체 정의를 로드합니다. 스킬을 로드하면 그 스킬이 지정한 도구도 함께 로드되며, `load_tools`로 카탈로그를 키워드 검색할 수 있습니다. 자체 테스트에서 16K 컨텍스트 창 기준으로 한 번의 실행에 드는 입력이 43% 줄고 소요 시간이 36% 단축되었으며, 128K 창에서는 답변 품질이 같았습니다. 도구가 많은 외부 MCP 서버는 짧은 도구 이름을 나열한 한 줄로 표시됩니다. 새 서버 설정 `readonlyTools`로 도구를 읽기 전용으로 선언하면 일시적인 오류 후 재시도할 수 있으며, 그 밖의 외부 도구는 여전히 한 턴 안에서 반복 호출되지 않습니다. 홍콩 `screen_market` 유니버스에 중국 본토 선물 계약이 더 이상 섞이지 않으며, 모든 도구 매개변수에 설명이 추가되었습니다. [#2517](https://github.com/HKUDS/Vibe-Trading/pull/2517)
 
-- **2026-12-07** 🧹 **스킬 목록 정리 및 의존성 보안 업데이트** — 내용이 겹치던 스킬 4개를 같은 범위를 다루는 스킬로 통합했습니다(`earnings-forecast` → `earnings-revision`, `macro-analysis` → `global-macro`, `perp-funding-basis` → `crypto-derivatives`, `sec-edgar` → `edgar-sec-filings`). 스킬 수는 87개가 됩니다. 저장된 swarm 설정에 이전 스킬 이름이 있으면 새 이름으로 바꿔 주세요. 모든 스킬에 한 줄짜리 영어 설명이 붙었고, 컨텍스트 창이 작을 때 시스템 프롬프트는 설명의 첫 문장이나 이름만 나열하지만 빠지는 스킬은 없습니다. 처음 `load_skill`을 호출하면 스킬의 참고 파일 목록이 함께 반환되며, 스킬이 에이전트에게 `pip install`을 지시하지 않습니다. Python, Web UI, 데스크톱, wiki 의존성을 업데이트해 미해결 Dependabot 알림을 해소했고, Python 잠금 파일은 openai 3.x로 올라갑니다. [#2507](https://github.com/HKUDS/Vibe-Trading/pull/2507) · [#2508](https://github.com/HKUDS/Vibe-Trading/pull/2508)
-
 <details>
 <summary>이전 뉴스</summary>
+
+- **2026-12-07** 🧹 **스킬 목록 정리 및 의존성 보안 업데이트** — 내용이 겹치던 스킬 4개를 같은 범위를 다루는 스킬로 통합했습니다(`earnings-forecast` → `earnings-revision`, `macro-analysis` → `global-macro`, `perp-funding-basis` → `crypto-derivatives`, `sec-edgar` → `edgar-sec-filings`). 스킬 수는 87개가 됩니다. 저장된 swarm 설정에 이전 스킬 이름이 있으면 새 이름으로 바꿔 주세요. 모든 스킬에 한 줄짜리 영어 설명이 붙었고, 컨텍스트 창이 작을 때 시스템 프롬프트는 설명의 첫 문장이나 이름만 나열하지만 빠지는 스킬은 없습니다. 처음 `load_skill`을 호출하면 스킬의 참고 파일 목록이 함께 반환되며, 스킬이 에이전트에게 `pip install`을 지시하지 않습니다. Python, Web UI, 데스크톱, wiki 의존성을 업데이트해 미해결 Dependabot 알림을 해소했고, Python 잠금 파일은 openai 3.x로 올라갑니다. [#2507](https://github.com/HKUDS/Vibe-Trading/pull/2507) · [#2508](https://github.com/HKUDS/Vibe-Trading/pull/2508)
 
 - **2026-12-06** 🛠️ **SEC 공시·전략 성능 저하·데이터 도구 수정** — 8-K item 읽기가 "Item 9.01 of this report" 같은 상호 참조에서 끊기지 않고, "Item 9.01(d)" 같은 하위 항목 제목을 인식하며, 보고서 서명란 앞에서 끝납니다. 전략 성능 저하 판정은 최근 Sharpe를 전략 자체의 기준값과 비교합니다. 파일 이름 없이 새 파일을 요구하는 swarm 작업은 그런 파일이 실제로 작성되어야 완료됩니다. 베이징거래소 920xxx 코드는 `.BJ`로 해석되고, 용호방 Tushare 대체 경로는 좌석 방향을 BUY/SELL로 반환하며, Fear & Greed 값이 없으면 0 대신 오류를 내고, harmonic 예제는 Bat과 Gartley를 구분하며, 비교 페이지는 각 백테스트의 변동성을 표시합니다. [#2460](https://github.com/HKUDS/Vibe-Trading/issues/2460) · [#2486](https://github.com/HKUDS/Vibe-Trading/issues/2486) · [#2488](https://github.com/HKUDS/Vibe-Trading/issues/2488) · [#2471](https://github.com/HKUDS/Vibe-Trading/issues/2471) · [#2453](https://github.com/HKUDS/Vibe-Trading/issues/2453)
 
@@ -206,7 +208,7 @@
 | 계좌 합산과 배분 비교 | `/portfolio`에서 보유 종목과 배분 변경안을 확인합니다. [브로커 지원](#브로커-지원-현황) |
 | 옵션과 상관관계 | `/options`에서 다중 레그 손익과 그릭스를, `/correlation`에서 시장 국면을 확인합니다. |
 | 팀 운영과 정기 조사 | [Swarm 팀](guides/research.md#swarm-workflows)을 실행하거나 `/scheduled`에서 브리핑을 예약합니다. |
-| 연구 근거 재검토 | `/research-artifacts`에서 날짜가 있는 [연구 기록](guides/research.md#versioned-research-artifacts)을 검색하고 두 리비전을 비교하며 전체 시리즈 또는 선택한 비교를 JSON 또는 Markdown으로 저장합니다. |
+| 연구를 프로젝트로 관리 | `/projects`에서 하나의 연구 질문이 여러 대화에 걸쳐 모은 아이디어, 날짜가 있는 노트, 실행을 보고, 노트 리비전을 비교해 JSON 또는 Markdown으로 내보냅니다. Web과 CLI 대화는 처음 저장한 프로젝트에 연결되며, Web 대화나 `vibe-trading project attach`로 연결하거나 해제할 수 있습니다. [연구 프로젝트](guides/research.md#research-projects) |
 
 ## ⚡ 실행 예제
 
@@ -227,7 +229,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 | 데이터 확인 | BTC-USDT 과거 봉의 출처와 날짜를 확인합니다. |
 | 실행 | 전략을 작성해 백테스트합니다. 실행 폴더에 전략, 체결, 자산 곡선이 남습니다. |
 | 검증 | 매수 후 보유와 비교하고 수익률, 회전율, 낙폭 및 검증 경고를 확인합니다. |
-| 재검토 | 저장한 실행을 열거나 매개변수를 바꿔 질문합니다. 날짜별 결론을 저장하고 새 근거에 따라 수정할 수도 있습니다. |
+| 재검토 | 저장한 실행을 열거나 매개변수를 바꿔 질문합니다. 결론을 연구 프로젝트에 저장하고 새 근거에 따라 수정할 수 있습니다. |
 
 ## 📡 데이터 소스와 자동 전환
 
@@ -261,7 +263,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 | 백테스트 엔진 | A주 가격제한, 가상자산 펀딩비, 선물 증거금을 반영합니다. 여러 시장이 자금을 공유하며 개별 체결을 확인할 수 있습니다. |
 | 옵션 랩 | 레그별로 스프레드를 구성해 만기 손익, 그릭스, 현물 가격과 내재변동성 변화의 영향을 비교합니다. 정확한 분석 요청과 결과를 JSON으로, 전체 만기 및 시나리오 그리드를 CSV로 남길 수 있습니다. `options_strategy_compare` agent/MCP 도구는 동일한 현물/IV 그리드에서 최대 4개 전략을 비교하고 기준 전략 대비 손익을 보여줍니다. |
 | 포트폴리오 위험 | 낙폭, VaR, 기대손실을 살펴보고 Brinson 분석으로 자산 배분과 종목 선택 효과를 나눕니다. 상관관계 변화도 확인합니다. |
-| 전략 추적 | 근거와 함께 전략을 등록하고 새 결과에 따른 샤프 비율이나 팩터 정보계수를 추적합니다. |
+| 전략 추적 | 전략이나 팩터를 연구 프로젝트의 아이디어로 저장합니다. 그 id를 단 백테스트가 벤치 이력을 쌓고, 감쇠 스캔이 샤프 비율이나 정보계수 하락을 알립니다. 저장된 전략은 충분하고 최신인 시장 국면별 근거가 있을 때만 추천됩니다. |
 
 ### 계좌와 거래
 
@@ -278,7 +280,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 |---|---|
 | Swarm | 강세·약세 투자위원회나 퀀트 팀의 보고서를 확인합니다. |
 | 정기 브리핑 | 개장 전 브리핑, 실적 추적, 포트폴리오 점검을 예약해 설정된 Slack, Telegram, 이메일로 보냅니다. |
-| 조사 기록 | 이전 대화와 저장 실행을 다시 엽니다. 날짜와 근거를 붙여 결론을 저장하고 투자 가설이 바뀌면 버전을 비교합니다. |
+| 조사 기록 | 이전 대화와 저장 실행을 다시 엽니다. 날짜와 근거를 붙인 결론을 연구 프로젝트에 저장하고 투자 가설이 바뀌면 버전을 비교합니다. |
 | 실행 기록 | 백테스트의 데이터 소스, 모델, 실행 기록, 지표 근거를 확인하고 체결과 자산 곡선으로 수치를 검토합니다. |
 
 ### 브로커 지원 현황
@@ -340,7 +342,7 @@ https://github.com/user-attachments/assets/ac79426e-f3f7-4349-b0d5-d997a2725784
 
 ## 🚀 빠른 시작
 
-Python 3.11 이상에서 설치한 뒤 설정 마법사에서 모델 제공자를 선택하고 CLI를 엽니다.
+Python 3.11~3.14에서 설치한 뒤 설정 마법사에서 모델 제공자를 선택하고 CLI를 엽니다.
 
 ```bash
 pip install vibe-trading-ai
@@ -371,7 +373,7 @@ PyPI 패키지에는 CLI, API, MCP 서버가 포함됩니다. 프런트엔드 �
 | `/show <run-id>` | 저장된 실행 결과를 엽니다. |
 | `/pine` | 현재 전략을 Pine Script 지표로 내보냅니다. |
 
-셸에서 `vibe-trading alpha list`로 팩터 라이브러리를, `vibe-trading playbook list`로 정기 조사 템플릿을 봅니다.
+셸에서 `vibe-trading alpha list`로 팩터 라이브러리를, `vibe-trading playbook list`로 정기 조사 템플릿을, `vibe-trading project list`로 연구 프로젝트를 봅니다.
 
 ## 💡 예제
 
@@ -444,7 +446,7 @@ Vibe-Trading은 **[HKUDS](https://github.com/HKUDS)** agent ecosystem의 일부�
 | 영역 | 현재 제공 | 예정 |
 |---|---|---|
 | 모의 거래 | 일별 현금, 체결, 순자산을 세션 간 보존합니다. 별도의 모의 환경에서 A주 거래일을 5분 단위로 재생합니다. | 선택형 거래량 비율 체결([#2128](https://github.com/HKUDS/Vibe-Trading/pull/2128), 초안). |
-| 리서치 | 실행 카드에 백테스트 지표와 근거를 기록합니다. 날짜별 연구 기록은 개정 이력을 보존하며 검색할 수 있습니다. | 연구 기록의 구조화된 재무 데이터([#2164](https://github.com/HKUDS/Vibe-Trading/pull/2164), 검토 중). |
+| 리서치 | 실행 카드에 백테스트 지표와 근거를 기록합니다. 연구 프로젝트는 아이디어, 버전이 있는 노트(구조화된 재무 데이터 포함), 그 근거가 된 실행을 대화 간에 보존합니다. | 홀드아웃, 섀도, 실거래 단계의 시장 국면별 근거. 현재는 백테스트 근거만 계산합니다. |
 | 옵션 랩 | 다중 레그 손익과 그릭스, 현물 × IV 시나리오를 봅니다. | `/options`에서 대화형 변동성 곡면 그리드를 제공합니다. |
 
 ## 인용
