@@ -17,7 +17,9 @@ from typing import Any, Callable, Mapping
 
 import pandas as pd
 
+from backtest.loaders.base import is_intraday_interval
 from backtest.metrics import calc_bars_per_year
+from backtest.runner import _detect_source
 from backtest.risk_xray import MIN_HISTORY_DAYS, PERIODS_PER_YEAR, compute_risk_xray
 from src.agent.tools import BaseTool
 from src.market_data import fetch_market_data
@@ -31,6 +33,29 @@ _MAX_SYMBOLS = 50
 # ``DataFrame.reset_index().to_dict("records")`` — loaders name the index
 # differently ("date", "datetime", "trade_date", ...).
 _DATE_KEYS = ("date", "datetime", "trade_date", "time", "timestamp")
+
+
+def _bar_times(times: list[Any]) -> Any:
+    """Index bar labels so series from different sources join on the instant.
+
+    Intraday labels arrive as ISO strings carrying their exchange's offset;
+    as text, two spellings of one instant would never meet. They become
+    instants on UTC; labels without an offset (session dates) stay as given.
+
+    Args:
+        times: One symbol's bar labels in loader order.
+
+    Returns:
+        A ``DatetimeIndex`` on UTC when every label carries an offset,
+        otherwise ``times`` unchanged.
+    """
+    try:
+        stamps = [pd.Timestamp(value) for value in times]
+    except (TypeError, ValueError):
+        return times
+    if stamps and all(stamp.tzinfo is not None for stamp in stamps):
+        return pd.DatetimeIndex(pd.to_datetime(stamps, utc=True))
+    return times
 
 
 class PortfolioRiskXrayTool(BaseTool):
@@ -128,17 +153,12 @@ class PortfolioRiskXrayTool(BaseTool):
             # Volatility, VaR/ES and drawdown need consecutive bars; the
             # shared row cap would sample the series down on longer windows.
             max_rows=0,
+            include_provenance=True,
         )
         closes, observed = self._price_panel(raw, symbols)
         unresolved = raw.get("_unresolved") if isinstance(raw, Mapping) else None
-
-        # Calendar bars have the same annual count across markets; preserve
-        # the existing daily convention for other intervals.
-        token = interval.strip()
-        periods_per_year = (
-            calc_bars_per_year(token)
-            if token == "1M" or token.lower() == "1w"
-            else PERIODS_PER_YEAR
+        periods_per_year = self._periods_per_year(
+            interval, source, raw, list(closes.columns)
         )
         report = compute_risk_xray(
             closes, weights, periods_per_year=periods_per_year, observed=observed
@@ -151,6 +171,7 @@ class PortfolioRiskXrayTool(BaseTool):
                 "end_date": end_date,
                 "interval": interval,
                 "source": source,
+                "periods_per_year": periods_per_year,
                 "unresolved_symbols": list(unresolved or []),
                 "excluded_zero_weight_symbols": excluded_zero_weight_symbols,
             },
@@ -188,6 +209,45 @@ class PortfolioRiskXrayTool(BaseTool):
         if not weights:
             raise ValueError("weights must include at least one nonzero position")
         return weights, excluded
+
+    @staticmethod
+    def _periods_per_year(
+        interval: str, source: str, raw: Any, symbols: list[str]
+    ) -> int | None:
+        """Return the annualization factor for the served bars.
+
+        Weekly and monthly bars count calendar periods and daily bars keep the
+        252-day convention. Intraday bars count a session's bars, which differ
+        by market (78 five-minute bars on a US session, 48 on an A-share one),
+        so they use the per-source table the backtest runner annualizes with,
+        keyed by the source that actually served each symbol.
+
+        Args:
+            interval: Requested bar interval.
+            source: Requested source, ``"auto"`` for the fallback chain.
+            raw: Fetch envelope; its ``_provenance`` names each serving source.
+            symbols: Symbols that returned prices.
+
+        Returns:
+            Bars per year, or ``None`` when the symbols' sessions hold
+            different bar counts, which annualizes from the observed span like
+            a cross-market backtest.
+        """
+        token = interval.strip()
+        if token == "1M" or token.lower() == "1w":
+            return calc_bars_per_year(token)
+        if not is_intraday_interval(token):
+            return PERIODS_PER_YEAR
+        provenance = raw.get("_provenance") if isinstance(raw, Mapping) else None
+        provenance = provenance if isinstance(provenance, Mapping) else {}
+        counts = set()
+        for symbol in symbols:
+            entry = provenance.get(symbol)
+            served = entry.get("source") if isinstance(entry, Mapping) else None
+            if not served:
+                served = source if source != "auto" else _detect_source(symbol)
+            counts.add(calc_bars_per_year(token, served))
+        return counts.pop() if len(counts) == 1 else None
 
     @staticmethod
     def _parse_dates(
@@ -255,11 +315,20 @@ class PortfolioRiskXrayTool(BaseTool):
             if any(when is None for when in times):
                 series[sym] = pd.Series(prices, name=sym)
             else:
-                series[sym] = pd.Series(prices, index=times, name=sym).sort_index()
+                series[sym] = pd.Series(prices, index=_bar_times(times), name=sym).sort_index()
         if not series:
             raise ValueError("no close prices returned for any requested symbol")
         closes = pd.DataFrame(series)
         observed = pd.DataFrame(
             {sym: pd.Series(1.0, index=values.index) for sym, values in series.items()}
         ).reindex(closes.index)
+        provenance = raw.get("_provenance") if isinstance(raw, Mapping) else None
+        zones = {
+            (provenance or {}).get(sym, {}).get("timezone") for sym in series
+        } if isinstance(provenance, Mapping) else {None}
+        if getattr(closes.index, "tz", None) is not None and len(zones) == 1 and None not in zones:
+            # One exchange clock: report its local labels, not UTC.
+            zone = zones.pop()
+            closes.index = closes.index.tz_convert(zone)
+            observed.index = observed.index.tz_convert(zone)
         return closes, observed.notna()

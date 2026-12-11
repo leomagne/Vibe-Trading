@@ -245,6 +245,28 @@ def evaluation_start_index(config: Dict[str, Any], dates: pd.DatetimeIndex) -> i
     return start
 
 
+def _with_offset_labels(frame: pd.DataFrame) -> pd.DataFrame:
+    """Return ``frame`` with a tz-aware index written as ISO-8601 with offset.
+
+    An intraday artifact must name the instant each row stands for, so its
+    labels read ``2026-12-10T09:30:00+08:00``: the exchange's wall time and
+    the offset a reader needs to place it in any other zone. Naive (daily)
+    indexes are returned unchanged.
+
+    Args:
+        frame: Frame about to be written as CSV.
+
+    Returns:
+        ``frame`` itself, or a copy whose index holds the ISO strings.
+    """
+    index = frame.index
+    if not isinstance(index, pd.DatetimeIndex) or index.tz is None:
+        return frame
+    labelled = frame.copy()
+    labelled.index = pd.Index([stamp.isoformat() for stamp in index], name=index.name)
+    return labelled
+
+
 def _align(
     data_map: Dict[str, pd.DataFrame],
     signal_map: Dict[str, pd.Series],
@@ -287,8 +309,18 @@ def _align(
         if calendar_groups is not None
         else all(index.tz == common_tz for index in indexes)
     )
+    aware = [index.tz is not None for index in indexes]
+    if any(aware) and not all(aware):
+        raise ValueError(
+            "cannot align bars with and without a timezone: "
+            f"{sorted(c for c, a in zip(codes, aware) if not a)} carry no clock"
+        )
     if same_zone and common_tz is not None:
         dates = pd.DatetimeIndex(pd.to_datetime(merged, utc=True).tz_convert(common_tz))
+    elif common_tz is not None:
+        # Exchanges in different zones share no wall clock; the union is
+        # kept as instants on UTC, offset and all, never as naive labels.
+        dates = pd.DatetimeIndex(pd.to_datetime(merged, utc=True))
     else:
         dates = pd.DatetimeIndex(merged)
 
@@ -1027,6 +1059,11 @@ class BaseEngine(ABC):
         if not config.get("frozen_data_manifest"):
             data_map = _maybe_enrich_fundamentals(data_map, config)
             data_map = _maybe_enrich_events(data_map, config)
+        # The run exports what it was given, not its market's restatement of
+        # it: Research Lab freezes the export as a replay's input and the
+        # replay prepares it again, so a restated export (a CEDEAR ratio
+        # change) was restated twice or sized on a later unit basis (#2538).
+        source_map = data_map
         data_map = self.prepare_market_data(data_map)
 
         # 2. Generate signals
@@ -1279,7 +1316,7 @@ class BaseEngine(ABC):
 
         # 8. Artifacts
         self._write_artifacts(
-            run_dir, data_map, dates, equity_series, bench_equity, bench_ret,
+            run_dir, source_map, dates, equity_series, bench_equity, bench_ret,
             target_pos, m, valid_codes,
         )
 
@@ -1297,11 +1334,19 @@ class BaseEngine(ABC):
         from backtest.frozen import serialize_calendar_timezone
         zones = {
             f"artifacts/ohlcv_{code}.csv": frame.index.tz
-            for code, frame in data_map.items() if frame.index.tz is not None
+            for code, frame in source_map.items() if frame.index.tz is not None
         }
         if dates.tz is not None:
             zones["artifacts/equity.csv"] = dates.tz
         serialized_zones = {path: serialize_calendar_timezone(tz) for path, tz in zones.items()}
+        # A replay of these artifacts must see the currency the source declared
+        # (#2534): an engine that books in a required currency refuses bars
+        # without one.
+        quote_currencies = {
+            f"artifacts/ohlcv_{code}.csv": frame.attrs["quote_currency"]
+            for code, frame in source_map.items()
+            if isinstance(frame.attrs.get("quote_currency"), str) and frame.attrs["quote_currency"]
+        }
         card_warnings = list(config.get("content_filter_warnings") or [])
         if frozen and requested and reference is None:
             card_warnings.append("No frozen benchmark prices were saved; the original benchmark is not verified.")
@@ -1331,6 +1376,7 @@ class BaseEngine(ABC):
                 path for path, zone in serialized_zones.items() if zone is None
             ],
             calendar_timezone_groups=saved_groups,
+            quote_currencies=quote_currencies or None,
             tool_traces=[
                 {
                     "tool": "backtest",
@@ -2461,13 +2507,26 @@ class BaseEngine(ABC):
         metrics: dict,
         codes: List[str],
     ) -> None:
-        """Write CSV artifacts compatible with daily_portfolio format."""
+        """Write CSV artifacts compatible with daily_portfolio format.
+
+        Args:
+            run_dir: Run directory; files go under ``artifacts/``.
+            data_map: Bars as loaded, before ``prepare_market_data``; each is
+                written as ``ohlcv_<code>.csv``, the input a frozen replay reads.
+            dates: Evaluated bar index.
+            equity_series: Account equity on ``dates``.
+            bench_equity: Benchmark equity on ``dates``.
+            bench_ret: Benchmark per-bar returns.
+            target_pos: Target weights per bar and symbol.
+            metrics: Run metrics.
+            codes: Traded symbols.
+        """
         out = run_dir / "artifacts"
         out.mkdir(parents=True, exist_ok=True)
 
         # OHLCV per symbol
         for code, df in data_map.items():
-            df.to_csv(out / f"ohlcv_{code}.csv")
+            _with_offset_labels(df).to_csv(out / f"ohlcv_{code}.csv")
 
         # Equity curve. Same cash-seeded returns as calc_metrics, so the ret
         # column compounds back to total_return and agrees with drawdown.
@@ -2484,15 +2543,15 @@ class BaseEngine(ABC):
             "active_ret": port_ret - bench_ret.reindex(dates).fillna(0.0),
         }, index=dates)
         eq_df.index.name = "timestamp"
-        eq_df.to_csv(out / "equity.csv")
+        _with_offset_labels(eq_df).to_csv(out / "equity.csv")
 
         # ``positions.csv`` is execution truth.  Keep optimiser requests in a
         # separate artifact so blocked/rounded/scaled fills remain auditable.
         actual_pos = self._actual_positions_frame(codes)
-        actual_pos.to_csv(out / "positions.csv")
+        _with_offset_labels(actual_pos).to_csv(out / "positions.csv")
         target_out = target_pos.copy()
         target_out.index.name = "timestamp"
-        target_out.to_csv(out / "target_positions.csv")
+        _with_offset_labels(target_out).to_csv(out / "target_positions.csv")
 
         # Trades (compatible format): two rows per round trip, entry then exit.
         # The entry row is the opening fill as executed. A TradeRecord's
