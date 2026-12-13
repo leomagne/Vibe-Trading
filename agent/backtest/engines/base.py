@@ -39,6 +39,7 @@ from backtest.loaders.tushare_fundamentals import (
     TushareFundamentalProvider,
     enrich_price_frames_with_fundamentals,
 )
+from backtest.metric_keys import validate_metric_keys
 from backtest.metrics import (
     bar_returns,
     by_exit_reason_stats,
@@ -267,6 +268,54 @@ def _with_offset_labels(frame: pd.DataFrame) -> pd.DataFrame:
     return labelled
 
 
+def fit_basket(at_scale: Callable, fits: Callable):
+    """Find the largest common multiplier for a lot-rounded basket.
+
+    Args:
+        at_scale: Build all planned orders at one multiplier.
+        fits: Check the whole basket including commissions.
+
+    Returns:
+        Best feasible plan or None when even a near-zero plan cannot fit.
+    """
+    result = None
+    low, high = 0.0, 1.0
+    for _ in range(50):
+        mid = (low + high) / 2.0
+        candidate = at_scale(mid)
+        if fits(candidate):
+            low, result = mid, candidate
+        else:
+            high = mid
+    return result
+
+
+def within_rebalance_band(held, reference, tolerance):
+    """Check drift at the unslipped open.
+
+    Args:
+        held: Current size.
+        reference: Lot-rounded target size.
+        tolerance: Maximum fractional deviation.
+
+    Returns:
+        Whether the current size falls within a positive tolerance band.
+    """
+    return tolerance > 0 and abs(held - reference) <= tolerance * abs(reference)
+
+
+def normalize_weights(pos: pd.DataFrame) -> pd.DataFrame:
+    """Limit gross exposure per bar without scaling up smaller allocations.
+
+    Args:
+        pos: Dated target positions after per-symbol clipping and optimization.
+
+    Returns:
+        Target weights with gross exposure of at most one.
+    """
+    return pos.div(pos.abs().sum(axis=1).clip(lower=1.0), axis=0)
+
+
 def _align(
     data_map: Dict[str, pd.DataFrame],
     signal_map: Dict[str, pd.Series],
@@ -403,8 +452,7 @@ def _align(
     if optimizer is not None:
         pos = optimizer(ret, pos, dates)
 
-    scale = pos.abs().sum(axis=1).clip(lower=1.0)
-    pos = pos.div(scale, axis=0)
+    pos = normalize_weights(pos)
 
     return dates, close, close_val, pos, ret
 
@@ -1024,6 +1072,7 @@ class BaseEngine(ABC):
         signal_engine: Any,
         run_dir: Path,
         bars_per_year: int | None = 252,
+        *, emit_metrics: bool = True,
     ) -> Dict[str, Any]:
         """Full backtest pipeline.
 
@@ -1035,6 +1084,7 @@ class BaseEngine(ABC):
             signal_engine: SignalEngine with ``generate()`` method.
             run_dir: Artifacts output directory.
             bars_per_year: Annualisation factor.
+            emit_metrics: Print scalar results for the CLI runner.
 
         Returns:
             Metrics dictionary.
@@ -1319,6 +1369,7 @@ class BaseEngine(ABC):
             run_dir, source_map, dates, equity_series, bench_equity, bench_ret,
             target_pos, m, valid_codes,
         )
+        validate_metric_keys(m)
 
         benchmark_input = None
         if benchmark_to_save is not None:
@@ -1392,7 +1443,8 @@ class BaseEngine(ABC):
         # Print scalar metrics (skip nested dicts for JSON compat).
         # Explosive annual_return may be +inf; match options/run_card and emit
         # null instead of a bare Infinity token (invalid RFC-8259 JSON).
-        print(json.dumps(_json_safe_scalar_metrics(m), indent=2, allow_nan=False))
+        if emit_metrics:
+            print(json.dumps(_json_safe_scalar_metrics(m), indent=2, allow_nan=False))
         return m
 
     # ── Execution loop ──
@@ -1525,16 +1577,10 @@ class BaseEngine(ABC):
                 # zero (a funding debit leaves it there) not even the empty plan
                 # fits, and the full-scale plan used to fall through to
                 # _execute_open_order and abort the run (#1542).
-                fitting: list[_OpenOrder] = []
-                low, high = 0.0, 1.0
-                for _ in range(50):
-                    mid = (low + high) / 2.0
-                    candidate = _plans(mid, observe=False)
-                    if sum(order.cost for order in candidate) <= self.available_cash(ts) + 1e-9:
-                        low, fitting = mid, candidate
-                    else:
-                        high = mid
-                planned = fitting
+                planned = fit_basket(
+                    lambda scale: _plans(scale, observe=False),
+                    lambda orders: sum(order.cost for order in orders) <= self.available_cash(ts) + 1e-9,
+                ) or []
                 fitted = {order.symbol for order in planned}
                 for symbol in wanted:
                     if symbol not in fitted:
@@ -1985,9 +2031,7 @@ class BaseEngine(ABC):
                 reference_size = self.round_size(
                     self._calc_raw_size(symbol, target_notional, raw_price), raw_price
                 )
-                if abs(before.size - reference_size) <= self.rebalance_tolerance * abs(
-                    reference_size
-                ):
+                if within_rebalance_band(before.size, reference_size, self.rebalance_tolerance):
                     continue
 
             increase = sizes[0] > before.size + 1e-9
@@ -2126,15 +2170,7 @@ class BaseEngine(ABC):
                 scaled.append(candidate)
             return scaled
 
-        fitted: Optional[list[_OpenOrder]] = None
-        low, high = 0.0, 1.0
-        for _ in range(50):
-            mid = (low + high) / 2.0
-            candidate = _at_scale(mid)
-            if _fits(candidate):
-                low, fitted = mid, candidate
-            else:
-                high = mid
+        fitted = fit_basket(_at_scale, _fits)
         if fitted is not None and len(fitted) < len(opens):
             dropped_symbols = sorted(
                 {order.symbol for order in opens}
@@ -2521,6 +2557,7 @@ class BaseEngine(ABC):
             metrics: Run metrics.
             codes: Traded symbols.
         """
+        validate_metric_keys(metrics)
         out = run_dir / "artifacts"
         out.mkdir(parents=True, exist_ok=True)
 

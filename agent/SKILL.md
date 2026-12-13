@@ -11,10 +11,10 @@ env:
     description: "Tushare API token for China A-share data (optional — HK/US/Canada/crypto work without any key)"
     required: false
   - name: OPENAI_API_KEY
-    description: "OpenAI-compatible API key — only needed for run_swarm (multi-agent teams). All other tools work without it."
+    description: "OpenAI-compatible API key — only needed for run_desk (multi-agent teams). All other tools work without it."
     required: false
   - name: LANGCHAIN_MODEL_NAME
-    description: "LLM model name for run_swarm (e.g. deepseek/deepseek-v4-pro). Only needed if using run_swarm."
+    description: "LLM model name for run_desk (e.g. deepseek/deepseek-v4-pro). Only needed if using run_desk."
     required: false
 mcp:
   command: vibe-trading-mcp
@@ -53,25 +53,23 @@ Add to your agent's MCP config:
 
 ### API Key Requirements
 
-Core research MCP tools work with zero API keys for HK/US/Canada/crypto. After `pip install`, backtesting, market data, factor analysis, options pricing, chart patterns, web search, document reading, trade journal analysis, shadow-account extraction/backtest/report, the Alpha Zoo (478 pre-built alphas), and all 86 skills are ready to use. IBKR tools require a local TWS / IB Gateway session; `run_swarm` requires an LLM key.
+Core research MCP tools work with zero API keys for HK/US/Canada/crypto. After `pip install`, backtesting, market data, factor analysis, options pricing, chart patterns, web search, document reading, trade journal analysis, shadow-account extraction/backtest/report, the Alpha Zoo (478 pre-built alphas), and all 86 skills are ready to use. IBKR tools require a local TWS / IB Gateway session; `run_desk` requires an LLM key.
 
 | Feature | Key needed | When |
 |---------|-----------|------|
 | HK/US/Canada equities & crypto | None | Always free (yfinance / yahoo + OKX) |
 | China A-share data | None | Free via akshare / baostock / tencent / sina / eastmoney fallback (`TUSHARE_TOKEN` optional for premium quality) |
 | Premium US fundamentals/quotes | `FINNHUB_API_KEY` / `ALPHAVANTAGE_API_KEY` / `TIINGO_API_KEY` / `FMP_API_KEY` | Only for optional-key providers (graceful fallback to free sources) |
-| Multi-agent swarm (`run_swarm`) | `OPENAI_API_KEY` + `LANGCHAIN_MODEL_NAME` | Swarm spawns internal LLM workers |
+| Background research desk (`run_desk`) | `OPENAI_API_KEY` + `LANGCHAIN_MODEL_NAME` | Desk runs the playbook with a lead agent and research workers |
 
 ## What You Can Do
 
-### Shadow Account — flagship loop
+### Personal strategies and forward shadow accounts
 
-Feed a CSV broker export (同花顺 / 东财 / 富途 / generic), and the agent will:
-1. `analyze_trade_journal` — profile your behavior (holding period, win rate, disposition effect, chasing, overtrading, anchoring).
-2. `extract_shadow_strategy` — distill 3-5 if-then rules that describe your profitable roundtrips.
-3. `run_shadow_backtest` — backtest those rules across A/HK/US/crypto and compute delta-PnL vs your realized trades.
-4. `render_shadow_report` — produce an HTML/PDF report (8 sections + charts) with today's matching signals.
-5. `scan_shadow_signals` — list today's symbols that match your shadow's entry cadence (research only).
+1. Import a complete trade journal, opening cash, external flows and coverage date with `paper_trade(action="import")`. Inspect `paper_account(action="strategies")` for learned entry rules, exit and sizing assumptions and two holdout checks.
+2. With the selected source and version, request `review` for historical discipline replay or `backtest` for original-market, transfer and robustness experiments. Neither is required to start a simulation.
+3. Use `create` for ordinary simulation or `track` to start from reconciled current holdings. Settle explicitly and use `paper_account(action="compare")` for common closes. Real trades never trigger simulated orders.
+4. Use `extract_shadow_strategy`, `run_shadow_backtest`, `render_shadow_report` and `scan_shadow_signals` only for legacy historical research.
 
 ### Backtesting
 Create and run quantitative strategies across 13 engines (ChinaA, GlobalEquity, IndiaEquity, KoreaEquity, VietnamEquity, BrazilEquity, ArgentinaEquity, TaiwanEquity, Crypto, ChinaFutures, GlobalFutures, Forex, cross-market Composite) plus an options portfolio engine, with 25 market-data sources (auto-detect + ordered fallback):
@@ -109,7 +107,7 @@ Example workflow:
 - **Research**: source collection → requested calculations → report; task tools and selected evidence enforce the handoff
 - And 23 more specialized teams
 
-Use `list_swarm_presets()` to see all teams, then `run_swarm()` to execute.
+Use `list_swarm_presets()` to find a built-in research playbook. `run_desk` accepts the research request and returns a run ID and panel link immediately. Use `desk_runs` to list runs, check status, read the report and evidence, or cancel. `run_swarm` is a launch alias.
 
 For a collection → calculation → report workflow, select `research` and pass
 `data_request`, `analysis_request` and `report_request` in `variables`: data
@@ -186,7 +184,7 @@ Use `load_skill(name)` to access full methodology docs with code templates.
 ### Research projects
 A research project keeps ideas (hypotheses, strategies, factors), versioned notes and the runs behind them across sessions, under `~/.vibe-trading/projects/`. Over MCP, `project` searches ideas with their per-regime evidence (evidence-gated by default: a strategy with missing or insufficient regime evidence is never recommended), reads notes and compares or exports their revisions; `project_write` only adapts a stored strategy or rebuilds its evidence from local runs. Projects, ideas and notes are created from the Web UI (`/projects`), the `vibe-trading project` CLI or a chat session. Load the `research-projects` skill for the workflow.
 
-## Available MCP Tools (83)
+## Available MCP Tools (87)
 
 | Tool | Description | API Key |
 |------|-------------|---------|
@@ -199,6 +197,8 @@ A research project keeps ideas (hypotheses, strategies, factors), versioned note
 | `update_research_goal_status` | Update goal lifecycle status | None |
 | `research_lab` | Frozen-input cost scenarios, training-only parameter selection and OOS/holdout, factor contracts and offline task replay | None |
 | `backtest` | Run vectorized backtest engine | None* |
+| `paper_account` | Inspect personal strategies, simulations, NAV history and forward comparisons | None |
+| `paper_trade` | Import journals, review or test strategies, manage simulations and settle forward shadow accounts | None* |
 | `paper_trade_step` | Deterministic paper matching; optional caller IDs and scheduled cancellation for single-day cn_a 5m orders-mode research; never places real orders | None* |
 | `paper_trade_reconcile` | Independently replay paper fills, fees, positions and NAV continuity | None* |
 | `factor_analysis` | IC/IR analysis + layered backtest | None* |
@@ -248,7 +248,9 @@ A research project keeps ideas (hypotheses, strategies, factors), versioned note
 | `render_shadow_report` | HTML/PDF shadow report (8 sections + charts) | None |
 | `scan_shadow_signals` | Today's symbols matching the shadow's cadence | None |
 | `list_swarm_presets` | List multi-agent team presets | None |
-| `run_swarm` | Execute a multi-agent research team | LLM key |
+| `run_desk` | Start a background research run | LLM key |
+| `run_swarm` | Compatibility alias for `run_desk` | LLM key |
+| `desk_runs` | List, inspect, read or cancel Desk runs | None |
 | `cancel_swarm` | Request cooperative cancellation by run ID | None |
 | `get_swarm_status` | Poll swarm run status without blocking | None |
 | `get_run_result` | Get final report and task summaries | None |
@@ -469,10 +471,10 @@ Without `ALLOW_SESSION_MCP_SERVERS=1`, any `mcpServers` key in `session.config` 
 > Backtest AAPL with MACD crossover strategy (fast=12, slow=26, signal=9) for 2024
 
 **Analyze my trade journal and build a Shadow Account:**
-> Call analyze_trade_journal on ~/Downloads/tonghuashun.csv, then extract_shadow_strategy with min_support=3, then run_shadow_backtest for the last year, then render_shadow_report.
+> Learn from uploads/trades.csv with 100000 USD opening cash, no external flows and coverage through 2026-09-30. Show me the holdout diagnostics and the opening balances before starting any forward tracking.
 
 **Run an investment committee review:**
-> Use run_swarm with investment_committee preset to evaluate NVDA. Variables: target=NVDA.US, market=US
+> Use run_desk with investment_committee preset to evaluate NVDA. Variables: target=NVDA.US, market=US
 
 **Factor analysis on CSI 300:**
 > Run factor_analysis on CSI 300 stocks using pe_ttm factor from 2023 to 2024

@@ -191,51 +191,38 @@ def test_api_and_cli_share_saved_account(service, monkeypatch, capsys, tmp_path)
     from cli.commands import paper_trade as cli
     import argparse
 
-    monkeypatch.setattr(routes, "PaperAccounts", lambda: service)
-    monkeypatch.setattr(cli, "PaperAccounts", lambda: service)
+    monkeypatch.setenv("VIBE_TRADING_HOME", str(tmp_path))
     app = FastAPI()
     routes.register_paper_trade_routes(app)
     app.dependency_overrides[routes.require_auth] = lambda: None
     app.dependency_overrides[routes.require_settings_write_auth] = lambda: None
     client = TestClient(app)
-    created = client.post(
-        "/api/paper-accounts",
-        json={
-            "label": "Web account",
-            "market": "us",
-            "account_state": {"cash": 500, "positions": []},
-        },
-    )
+    payload = {"action": "create", "label": "Web account", "base_currency": "USD",
+               "cash": 500, "request_id": "first"}
+    created = client.post("/api/paper-accounts", json=payload)
     assert created.status_code == 200
     account = created.json()
     parser = argparse.ArgumentParser()
     cli.add_parser(parser.add_subparsers(dest="command"))
     assert cli.dispatch(parser.parse_args(["paper", "show", account["id"]])) == 0
     assert json.loads(capsys.readouterr().out)["label"] == "Web account"
-    reply = client.post(
-        f'/api/paper-accounts/{account["id"]}/advance',
-        json={"expected_revision": 0, "to_date": "2026-10-20", "orders": []},
-    )
-    assert reply.status_code == 200 and reply.json()["committed"]
-    assert (
-        client.post(
-            f'/api/paper-accounts/{account["id"]}/advance',
-            json={"expected_revision": 0, "to_date": "2026-10-20", "orders": []},
-        ).status_code
-        == 409
-    )
-    assert (
-        client.get(f'/api/paper-accounts/{account["id"]}/history').json()[0][
-            "end_state"
-        ]["cash"]
-        == 500
-    )
+    assert client.post("/api/paper-accounts", json=payload).json()["id"] == account["id"]
+    assert client.post("/api/paper-accounts", json={**payload, "cash": 999}).status_code == 409
+    assert client.post("/api/paper-accounts", json={
+        "action": "settle", "account_id": account["id"], "as_of": "2035-01-01",
+    }).status_code == 422
+    response = client.post("/api/paper-accounts", json={"action": "settle", "account_id": account["id"]})
+    assert response.json()["status"] == "settled"
+    assert client.get(f'/api/paper-accounts/{account["id"]}/history').json() == []
+    assert cli.dispatch(parser.parse_args(["paper", "hide", account["id"]])) == 0
+    assert client.get("/api/paper-accounts").json() == []
+    assert len(client.get("/api/paper-accounts?include_hidden=true").json()) == 1
 
 
-def test_api_write_auth_cannot_be_bypassed_by_read_auth(service, monkeypatch):
+def test_api_write_auth_cannot_be_bypassed_by_read_auth(tmp_path, monkeypatch):
     from fastapi import HTTPException
 
-    monkeypatch.setattr(routes, "PaperAccounts", lambda: service)
+    monkeypatch.setenv("VIBE_TRADING_HOME", str(tmp_path))
     app = FastAPI()
     routes.register_paper_trade_routes(app)
     app.dependency_overrides[routes.require_auth] = lambda: None
@@ -311,3 +298,27 @@ def test_account_cannot_skip_over_an_unverified_split(service):
     assert not result["committed"]
     assert result["result"]["code"] == "PAPER_DATA_NOT_READY"
     assert service.get(account["id"]) == account
+
+
+def test_import_into_daily_ledger_is_read_only_and_idempotent(service, tmp_path):
+    from src.paper.ledger import Ledger
+    from src.paper.migration import migrate
+
+    account = create(service)
+    aid = account["id"]
+    service.advance(
+        aid, expected_revision=0, to_date="2026-10-20",
+        orders=[{"symbol": "AAPL.US", "side": "buy", "qty": 10}],
+    )
+    original = service.path.read_bytes()
+    with Ledger.open(tmp_path / "paper.db") as ledger:
+        migrate(ledger, service.path, service.clock())
+        migrate(ledger, service.path, service.clock())
+        assert ledger.account(aid)["fee_schedule"] == "legacy_v1"
+        assert str(ledger.cash(aid, "USD")) == "889.01"
+        db = ledger.connection
+        assert [tuple(r) for r in db.execute("SELECT qty,fee,hindsight FROM fills")] == [(10, "0.99", 1)]
+        assert db.execute("SELECT count(*) FROM orders").fetchone()[0] == 1
+        assert db.execute("SELECT isolation_level FROM nav").fetchone()[0] == "legacy"
+        assert not db.execute("SELECT * FROM events WHERE code='legacy_reconciliation'").fetchall()
+    assert service.path.read_bytes() == original

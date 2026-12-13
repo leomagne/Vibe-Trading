@@ -1,59 +1,50 @@
 # Daily paper trading
 
-Open **Paper trading** in the Web sidebar (`/paper-trading`). Create an account
-with initial cash and positions, choose today or the next session, then settle
-completed daily bars with explicit orders or a strategy file. The page displays
-cash, positions, fills, rejections, data provenance, warnings and NAV history.
-It supports every registered UI language. No broker order is sent.
+Ask the agent to start a local simulation with cash, optional positions and a chosen daily run. The Paper trading page shows accounts, holdings, fills, NAV and comparisons. Links prepare editable agent requests without submitting them. Reviewing a strategy alone never authorizes opening an account.
 
-Saved accounts start no earlier than creation in the market's time zone.
-“Next session” sets the earliest eligible date after today; weekends are skipped
-and holidays wait for available session data. Settlement waits until 30 minutes
-after the regular local close (conservative on early-close days). There is no
-background scheduler. Failure leaves the ledger unchanged. Revision checks
-prevent concurrent requests from committing the same step. Ledger and history
-live in `<runtime_root>/paper-trading/accounts.db`.
+For a new journal omit `source_id`. The agent can use `include_review=true` on import to return both historical windows after acceptance. Read `entry_rules` for the exact inequality. Use the original source and version for forward tracking. The agent's track receipt includes the local simulation ID and comparison in `paper`. A failed follow-up read does not roll back creation. Reuse the original request ID when retrying. Only refresh a source with a complete updated export.
+
+Review the execution assumptions. Paper uses raw prices and whole shares. Backtests can include slippage and fractional US shares. Daily strategies receive prior bars and target the next eligible open.
+
+Automatic settlement is optional. Run one of these against the same runtime root as the account creator.
+
+- On a running API host set `VIBE_TRADING_ENABLE_SCHEDULER=1` and `VIBE_TRADING_PAPER_AUTO_SETTLE=1`. This also enables the host's other scheduled jobs.
+- For independent execution schedule `vibe-trading paper daily` or `python -m src.paper.daily` from the agent directory every 15 minutes. No API process is required.
+
+The worker waits until 30 minutes after the last applicable market close, skips completed dates and stopped shadows, and catches up in batches on restart. Hidden accounts continue to settle. Read the last check in the dashboard or the `daily` field of `paper_account` show. It records the last settlement check, not a heartbeat. Manual settlement remains available.
+
+Routine work uses no model. Three consecutive transient failures, a journal lag of three valued sessions, or an integrity incident trigger read-only diagnosis. The configured model receives a reason code and fixed context only. Calls are grouped by reason per sweep. An unresolved issue with a diagnosis is not sent again. Failed diagnostics retry after 24 hours. Count usage once per row in `daily_diagnostics` as affected accounts share the same call. Missing usage stays unknown. File comparisons still require complete updated exports from the same source.
+
+No broker receives orders. The database lives under `<runtime_root>/paper/paper.db`. Existing paper accounts are copied from the old database on first write. Their historical NAV stays separate from forward performance.
 
 ## CLI
 
-Create `initial-state.json` with your simulated ledger:
-
-```json
-{"cash": 100000, "positions": [{"symbol": "AAPL.US", "qty": 10, "avg_cost": 330}]}
-```
-
 ```bash
-vibe-trading paper create --label 'US research' --market us --state initial-state.json --start today
+vibe-trading paper create --label 'US research' --base-currency USD --cash 100000
 vibe-trading paper list
 vibe-trading paper show ACCOUNT_ID
-vibe-trading paper advance ACCOUNT_ID --revision 0 --to-date YYYY-MM-DD --orders orders.json
+vibe-trading paper order ACCOUNT_ID --symbol AAPL.US --side buy --qty 10 --request-id example-1
+vibe-trading paper settle ACCOUNT_ID
 vibe-trading paper history ACCOUNT_ID
+vibe-trading paper create --label 'Strategy' --cash 100000 --base-currency USD --strategy-ref RUN_ID
 ```
-
-`orders.json` is an array, e.g. `[{"symbol":"AAPL.US","side":"buy","qty":10}]`.
-Use `[]` for valuation only. Replace `--orders` with `--strategy-path PATH` to run
-a strategy. Explicit orders execute on `--to-date`; all intervening dates are
-checked and valued. The revision is returned by `show` and changes on commit.
-A nonzero CLI exit indicates an error or a step that did not commit.
 
 ## API
 
-All routes require the existing API authentication policy. POST routes also use
-the browser-origin and local/authenticated write gate.
+Read with `GET /api/paper-accounts`, `GET /api/paper-accounts/{id}` or
+`GET /api/paper-accounts/{id}/history`. Preview a daily run with
+`GET /api/paper-strategy?run_id=RUN_ID`. Submit commands to
+`POST /api/paper-accounts` under the settings write gate.
 
-| Method and path | Purpose |
-| --- | --- |
-| `GET /api/paper-accounts` | List accounts |
-| `POST /api/paper-accounts` | Create: `label`, `market`, `account_state`, optional `start` (`today` / `next_session`) and `fee_model` |
-| `GET /api/paper-accounts/{id}` | Read ledger and revision |
-| `GET /api/paper-accounts/{id}/history` | Read committed results |
-| `POST /api/paper-accounts/{id}/advance` | `expected_revision`, `to_date`, and exactly one of `orders` / `strategy_path` |
-| `POST /api/paper-trade/step` | Pure caller-owned payload; no saved account |
+```json
+{"action":"create","label":"US research","base_currency":"USD","cash":100000,"request_id":"example-1"}
+```
 
-Advance returns `{account, result, committed}`. Data/strategy errors return
-`committed: false`; HTTP 409 means the account changed and must be reloaded.
-After a network timeout, read the account before retrying: the server may have
-committed. The Web client reloads it automatically on a request error.
+Use `account_id` on subsequent requests. Actions include `order`, `cancel`,
+`settle`, `attach`, `detach` and `hide`. Reuse the request ID on retries of
+create, order, attach and detach. A conflicting payload returns HTTP 409 on
+account creation. The server supplies the time. The old advance endpoint has
+been retired. Read the account before retrying an interrupted settlement.
 
 The pure `paper_trade_step` agent/MCP tool and `vibe-trading paper step payload.json`
 remain stateless and accept historical dates for reproducible research. Their
@@ -380,3 +371,68 @@ When a rejected row has a positive finite close, the bar fingerprint also
 covers its date and replacement close (or the absence of one).
 This is not broker-execution simulation. Settlement, margin, options
 and cross-market phases in #1938 remain follow-up work.
+
+
+## Personal strategies
+
+Open `/paper-trading?personal` to inspect learned versions and review windows. Give the agent the full file in chat, or use `GET` and `POST /api/personal-strategies`.
+Use a single account and market. Upload a complete CSV with
+`datetime,symbol,side,qty,price,fee` (include zero fees explicitly), opening
+cash in the market currency and a completed session through which all activity
+is covered. Include losses, starting positions (`--initial`) and signed external
+cash flows (`--flows '{"2025-04-01":5000}'`) where applicable. Reimport the full
+history with the same `--source-id` to extend coverage. Reconcile past changes
+before starting a new segment. Portfolio snapshots can cross-check balances.
+
+```bash
+vibe-trading paper import --journal-path uploads/trades.csv --cash 100000 --through 2026-09-30
+vibe-trading paper strategies
+vibe-trading paper review --source-id SOURCE --version VERSION
+vibe-trading paper backtest --source-id SOURCE --version VERSION --robustness
+vibe-trading paper backtest --source-id SOURCE --version VERSION --target 00700.HK 00005.HK --hk-lot-sizes '{"00700.HK":100,"00005.HK":400}' --cash 1000000
+vibe-trading paper track --source-id SOURCE --version VERSION --label 'Forward' --request-id forward-1
+vibe-trading paper settle ACCOUNT_ID
+vibe-trading paper compare ACCOUNT_ID
+vibe-trading paper switch ACCOUNT_ID --version NEXT_VERSION
+vibe-trading paper stop ACCOUNT_ID
+```
+
+Check the example lots against the target venue before use. A target pool must
+have been available at evaluation time. A transfer creates a separate run for
+ordinary simulation. Personal backtests, matched replay and forward settlement
+use the same ledger, native share units and ex-date corporate actions. Dividend
+coverage depends on the source. With robustness enabled, a target-weight
+reference is available when the test period has no corporate events. Inspect
+`artifacts/skipped.json` for desired allocations below one trading unit.
+Matching consumes each observed and simulated entry once within three trading
+sessions on either side. Precision uses simulated entries as denominator.
+Recall uses recorded entries. F1 is their harmonic mean. Holdout windows can overlap and must not be compounded.
+
+Only accepted personal versions can start tracking. Check the latest cash and
+inventory before activation. A backtest is optional. Use a stable request ID for
+retries. Settlement is explicit and can require multiple passes. Comparison
+waits for a shared close and reports the shadow return minus the source return
+in percentage points. The residual can include market exposure and timing.
+Stopping preserves history. Legacy shadow reports remain historical research.
+
+For an ordinary manual account, queue an explicit conversion with
+`vibe-trading paper fx ACCOUNT_ID --from-ccy USD --to-ccy HKD --cash 1000`.
+Each managed account has one market and settlement currency. To track a
+multi-market portfolio, import and start separate independently funded accounts.
+Settle each, then run
+`vibe-trading paper combine --account-ids US_ID HK_ID --base-currency USD`.
+The combined view uses common local session dates, with separate closing clocks
+and a common USD cross dated at least two calendar days earlier. A missing
+rate or an intervening flow on a non-common date breaks the series. No shared
+buying power, automatic conversions or order routing are implied.
+
+Add `--transfers '{"2026-01-02":{"MSFT.US":5}}'` to an import for settled
+pre-open share movements. Negative quantities withdraw shares. The previous
+close values both legs and acts as entry basis for incoming shares. Use only
+for transfers matching that convention. Do not also count their value as cash.
+An incompatible market, unknown holding, insufficient deliverable quantity,
+same-day corporate event or late change requires reconciliation.
+To correct earlier history, import the complete corrected export with
+`--source-id SOURCE --reconcile-from LATEST_VERSION`. This forks the source.
+Stop the previous account and verify the new opening preview before tracking.
+Original history remains intact. A fork cannot be combined with its parent.

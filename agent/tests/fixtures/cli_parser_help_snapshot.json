@@ -252,7 +252,7 @@
     "const": "True",
     "default": "False",
     "dest": "swarm_presets",
-    "help": "List swarm presets",
+    "help": "List presets for Desk (formerly swarm)",
     "kind": "_StoreTrueAction",
     "metavar": null,
     "nargs": 0,
@@ -267,7 +267,7 @@
     "const": "None",
     "default": "None",
     "dest": "swarm_inspect",
-    "help": "Inspect a swarm preset without running it",
+    "help": "Inspect a Desk preset without running it",
     "kind": "_StoreAction",
     "metavar": "PRESET",
     "nargs": null,
@@ -282,7 +282,7 @@
     "const": "None",
     "default": "None",
     "dest": "swarm_run",
-    "help": "Run a swarm preset",
+    "help": "Run a Desk preset",
     "kind": "_StoreAction",
     "metavar": [
      "PRESET",
@@ -300,7 +300,7 @@
     "const": "True",
     "default": "False",
     "dest": "swarm_list",
-    "help": "List swarm runs",
+    "help": "List Desk runs",
     "kind": "_StoreTrueAction",
     "metavar": null,
     "nargs": 0,
@@ -315,7 +315,7 @@
     "const": "None",
     "default": "None",
     "dest": "swarm_show",
-    "help": "Show a swarm run",
+    "help": "Show a Desk run",
     "kind": "_StoreAction",
     "metavar": "RUN_ID",
     "nargs": null,
@@ -330,7 +330,7 @@
     "const": "None",
     "default": "None",
     "dest": "swarm_cancel",
-    "help": "Cancel a swarm run",
+    "help": "Cancel a Desk run",
     "kind": "_StoreAction",
     "metavar": "RUN_ID",
     "nargs": null,
@@ -345,7 +345,7 @@
     "const": "None",
     "default": "None",
     "dest": "swarm_retry",
-    "help": "Retry a prior swarm run",
+    "help": "Retry a prior Desk run",
     "kind": "_StoreAction",
     "metavar": "RUN_ID",
     "nargs": null,
@@ -360,7 +360,7 @@
     "const": "True",
     "default": "False",
     "dest": "swarm_resume",
-    "help": "Keep completed tasks when retrying a swarm run",
+    "help": "Keep completed tasks when retrying a Desk run",
     "kind": "_StoreTrueAction",
     "metavar": null,
     "nargs": 0,
@@ -437,7 +437,8 @@
      "research-lab",
      "project",
      "playbook",
-     "paper"
+     "paper",
+     "desk"
     ],
     "const": "None",
     "default": "None",
@@ -4265,6 +4266,192 @@
   ],
   "help": "Show selected Gildata features"
  },
+ "/desk": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": [
+     "import",
+     "migrate",
+     "list"
+    ],
+    "const": "None",
+    "default": "None",
+    "dest": "desk_command",
+    "help": null,
+    "kind": "_SubParsersAction",
+    "metavar": null,
+    "nargs": "A...",
+    "option_strings": [],
+    "required": null,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "desk_command"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "Manage Desk definitions"
+ },
+ "/desk/import": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "file",
+    "help": "Path to a Swarm preset YAML file",
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": "Path"
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "file"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "Import one Swarm YAML preset"
+ },
+ "/desk/list": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "List Desk definitions"
+ },
+ "/desk/migrate": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "Migrate all user Swarm presets"
+ },
  "/dev": {
   "arguments": [
    {
@@ -4870,7 +5057,23 @@
      "list",
      "show",
      "history",
-     "advance",
+     "settle",
+     "order",
+     "cancel",
+     "attach",
+     "detach",
+     "hide",
+     "fx",
+     "combine",
+     "daily",
+     "strategies",
+     "import",
+     "backtest",
+     "review",
+     "track",
+     "switch",
+     "stop",
+     "compare",
      "step"
     ],
     "const": "None",
@@ -4904,9 +5107,9 @@
     "title": "options"
    }
   ],
-  "help": "Forward paper accounts; never places real orders"
+  "help": "Simulated accounts and strategy execution"
  },
- "/paper/advance": {
+ "/paper/attach": {
   "arguments": [
    {
     "choices": null,
@@ -4941,43 +5144,13 @@
     "choices": null,
     "const": "None",
     "default": "None",
-    "dest": "revision",
+    "dest": "request_id",
     "help": null,
     "kind": "_StoreAction",
     "metavar": null,
     "nargs": null,
     "option_strings": [
-     "--revision"
-    ],
-    "required": true,
-    "type": "int"
-   },
-   {
-    "choices": null,
-    "const": "None",
-    "default": "None",
-    "dest": "to_date",
-    "help": null,
-    "kind": "_StoreAction",
-    "metavar": null,
-    "nargs": null,
-    "option_strings": [
-     "--to-date"
-    ],
-    "required": true,
-    "type": null
-   },
-   {
-    "choices": null,
-    "const": "None",
-    "default": "None",
-    "dest": "orders",
-    "help": "JSON file containing an order array (or [])",
-    "kind": "_StoreAction",
-    "metavar": null,
-    "nargs": null,
-    "option_strings": [
-     "--orders"
+     "--request-id"
     ],
     "required": false,
     "type": null
@@ -4986,26 +5159,21 @@
     "choices": null,
     "const": "None",
     "default": "None",
-    "dest": "strategy_path",
+    "dest": "strategy_ref",
     "help": null,
     "kind": "_StoreAction",
     "metavar": null,
     "nargs": null,
     "option_strings": [
-     "--strategy-path"
+     "--strategy-ref"
     ],
-    "required": false,
+    "required": true,
     "type": null
    }
   ],
   "description": null,
   "epilog": null,
-  "exclusive": [
-   [
-    "orders",
-    "strategy_path"
-   ]
-  ],
+  "exclusive": [],
   "groups": [
    {
     "description": null,
@@ -5018,10 +5186,338 @@
     "description": null,
     "dests": [
      "help",
-     "revision",
-     "to_date",
-     "orders",
-     "strategy_path"
+     "request_id",
+     "strategy_ref"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/backtest": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "source_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--source-id"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "version",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--version"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "hk_lot_sizes",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--hk-lot-sizes"
+    ],
+    "required": false,
+    "type": "loads"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "target",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": "+",
+    "option_strings": [
+     "--target"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "cash",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--cash"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "True",
+    "default": "False",
+    "dest": "robustness",
+    "help": null,
+    "kind": "_StoreTrueAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "--robustness"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "source_id",
+     "version",
+     "hk_lot_sizes",
+     "target",
+     "cash",
+     "robustness"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/cancel": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "order_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--order-id"
+    ],
+    "required": true,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "order_id"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/combine": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_ids",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": "+",
+    "option_strings": [
+     "--account-ids"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": [
+     "CNY",
+     "USD",
+     "HKD"
+    ],
+    "const": "None",
+    "default": "None",
+    "dest": "base_currency",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--base-currency"
+    ],
+    "required": true,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "account_ids",
+     "base_currency"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "Compare independently funded shadows in one currency"
+ },
+ "/paper/compare": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
     ],
     "title": "options"
    }
@@ -5063,19 +5559,19 @@
    },
    {
     "choices": [
-     "cn_a",
-     "hk",
-     "us"
+     "USD",
+     "HKD",
+     "CNY"
     ],
     "const": "None",
     "default": "None",
-    "dest": "market",
+    "dest": "base_currency",
     "help": null,
     "kind": "_StoreAction",
     "metavar": null,
     "nargs": null,
     "option_strings": [
-     "--market"
+     "--base-currency"
     ],
     "required": true,
     "type": null
@@ -5084,31 +5580,43 @@
     "choices": null,
     "const": "None",
     "default": "None",
-    "dest": "state",
-    "help": "JSON file with cash and positions",
-    "kind": "_StoreAction",
-    "metavar": null,
-    "nargs": null,
-    "option_strings": [
-     "--state"
-    ],
-    "required": true,
-    "type": null
-   },
-   {
-    "choices": [
-     "today",
-     "next_session"
-    ],
-    "const": "None",
-    "default": "'today'",
-    "dest": "start",
+    "dest": "cash",
     "help": null,
     "kind": "_StoreAction",
     "metavar": null,
     "nargs": null,
     "option_strings": [
-     "--start"
+     "--cash"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "strategy_ref",
+    "help": "Backtest run directory",
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--strategy-ref"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "request_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--request-id"
     ],
     "required": false,
     "type": null
@@ -5128,16 +5636,893 @@
     "dests": [
      "help",
      "label",
-     "market",
-     "state",
-     "start"
+     "base_currency",
+     "cash",
+     "strategy_ref",
+     "request_id"
     ],
     "title": "options"
    }
   ],
-  "help": "Start today or next trading session"
+  "help": "Open a simulated account with optional backtest strategy"
+ },
+ "/paper/daily": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "Settle due local accounts and review persistent exceptions"
+ },
+ "/paper/detach": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "request_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--request-id"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "request_id"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/fx": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": [
+     "CNY",
+     "USD",
+     "HKD"
+    ],
+    "const": "None",
+    "default": "None",
+    "dest": "from_ccy",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--from-ccy"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": [
+     "CNY",
+     "USD",
+     "HKD"
+    ],
+    "const": "None",
+    "default": "None",
+    "dest": "to_ccy",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--to-ccy"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "cash",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--cash"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "request_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--request-id"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "from_ccy",
+     "to_ccy",
+     "cash",
+     "request_id"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "Queue a simulated currency conversion"
+ },
+ "/paper/hide": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "True",
+    "default": "False",
+    "dest": "unhide",
+    "help": null,
+    "kind": "_StoreTrueAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "--unhide"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "unhide"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
  },
  "/paper/history": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "0",
+    "dest": "offset",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--offset"
+    ],
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "100",
+    "dest": "limit",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "offset",
+     "limit"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/import": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "source_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--source-id"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "hk_lot_sizes",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--hk-lot-sizes"
+    ],
+    "required": false,
+    "type": "loads"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "journal_path",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--journal-path"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "through",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--through"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "cash",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--cash"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "flows",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--flows"
+    ],
+    "required": false,
+    "type": "loads"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "transfers",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--transfers"
+    ],
+    "required": false,
+    "type": "loads"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "reconcile_from",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--reconcile-from"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "initial",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--initial"
+    ],
+    "required": false,
+    "type": "loads"
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "source_id",
+     "hk_lot_sizes",
+     "journal_path",
+     "through",
+     "cash",
+     "flows",
+     "transfers",
+     "reconcile_from",
+     "initial"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/list": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "True",
+    "default": "False",
+    "dest": "include_hidden",
+    "help": null,
+    "kind": "_StoreTrueAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "--include-hidden"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "0",
+    "dest": "offset",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--offset"
+    ],
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "100",
+    "dest": "limit",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "include_hidden",
+     "offset",
+     "limit"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/order": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "request_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--request-id"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "symbol",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--symbol"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": [
+     "buy",
+     "sell"
+    ],
+    "const": "None",
+    "default": "None",
+    "dest": "side",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--side"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "qty",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--qty"
+    ],
+    "required": true,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "limit_price",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--limit-price"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "lot_size",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--lot-size"
+    ],
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "request_id",
+     "symbol",
+     "side",
+     "qty",
+     "limit_price",
+     "lot_size"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/review": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "source_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--source-id"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "version",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--version"
+    ],
+    "required": true,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "source_id",
+     "version"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/settle": {
   "arguments": [
    {
     "choices": null,
@@ -5178,44 +6563,6 @@
     "dests": [
      "account_id"
     ],
-    "title": "positional arguments"
-   },
-   {
-    "description": null,
-    "dests": [
-     "help"
-    ],
-    "title": "options"
-   }
-  ],
-  "help": null
- },
- "/paper/list": {
-  "arguments": [
-   {
-    "choices": null,
-    "const": "None",
-    "default": "'==SUPPRESS=='",
-    "dest": "help",
-    "help": "show this help message and exit",
-    "kind": "_HelpAction",
-    "metavar": null,
-    "nargs": 0,
-    "option_strings": [
-     "-h",
-     "--help"
-    ],
-    "required": false,
-    "type": null
-   }
-  ],
-  "description": null,
-  "epilog": null,
-  "exclusive": [],
-  "groups": [
-   {
-    "description": null,
-    "dests": [],
     "title": "positional arguments"
    },
    {
@@ -5333,6 +6680,300 @@
    }
   ],
   "help": "Run a pure step from a caller-owned JSON payload"
+ },
+ "/paper/stop": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/strategies": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": "List local personal strategy versions"
+ },
+ "/paper/switch": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "account_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [],
+    "required": null,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "version",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--version"
+    ],
+    "required": true,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [
+     "account_id"
+    ],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "version"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
+ },
+ "/paper/track": {
+  "arguments": [
+   {
+    "choices": null,
+    "const": "None",
+    "default": "'==SUPPRESS=='",
+    "dest": "help",
+    "help": "show this help message and exit",
+    "kind": "_HelpAction",
+    "metavar": null,
+    "nargs": 0,
+    "option_strings": [
+     "-h",
+     "--help"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "source_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--source-id"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "version",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--version"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "snapshot_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--snapshot-id"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "portfolio_source",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--portfolio-source"
+    ],
+    "required": false,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "label",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--label"
+    ],
+    "required": true,
+    "type": null
+   },
+   {
+    "choices": null,
+    "const": "None",
+    "default": "None",
+    "dest": "request_id",
+    "help": null,
+    "kind": "_StoreAction",
+    "metavar": null,
+    "nargs": null,
+    "option_strings": [
+     "--request-id"
+    ],
+    "required": false,
+    "type": null
+   }
+  ],
+  "description": null,
+  "epilog": null,
+  "exclusive": [],
+  "groups": [
+   {
+    "description": null,
+    "dests": [],
+    "title": "positional arguments"
+   },
+   {
+    "description": null,
+    "dests": [
+     "help",
+     "source_id",
+     "version",
+     "snapshot_id",
+     "portfolio_source",
+     "label",
+     "request_id"
+    ],
+    "title": "options"
+   }
+  ],
+  "help": null
  },
  "/playbook": {
   "arguments": [

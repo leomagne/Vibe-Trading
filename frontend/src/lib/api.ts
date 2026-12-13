@@ -10,6 +10,9 @@ import type {
   VolatilitySurfaceResponse,
 } from "@/lib/options";
 import type { SurfaceDiagnosticsRequest, SurfaceDiagnosticsResponse } from "@/lib/surfaceDiagnostics";
+import type {
+  DeskCatalog, DeskDebate, DeskDefinition, DeskEvidence, DeskPlan, DeskRoleLibrary, DeskRunSummary,
+} from "@/components/desk/types";
 
 const BASE = "";
 const configuredTimeout = Number(import.meta.env.VITE_API_TIMEOUT_MS);
@@ -1013,16 +1016,68 @@ export const api = {
     return url;
   },
 
+  // Desk API
+  desk: {
+    catalog: () => request<DeskCatalog>("/api/desk/catalog"),
+    roles: () => request<DeskRoleLibrary>("/api/desk/roles"),
+    definition: (id: string, signal?: AbortSignal) =>
+      request<DeskDefinition>(`/api/desk/definitions/${encodeURIComponent(id)}`, { signal }),
+    copy: (source: string, id: string) =>
+      request<DeskDefinition>(`/api/desk/definitions/copy?${new URLSearchParams({ source_id: source, definition_id: id })}`, {
+        method: "POST",
+      }),
+    save: (document: DeskDefinition) =>
+      request<DeskDefinition>(`/api/desk/definitions/${encodeURIComponent(document.definition_id)}`, {
+        method: "PUT", body: JSON.stringify(document),
+      }),
+    remove: (id: string, revision: number) =>
+      request<void>(`/api/desk/definitions/${encodeURIComponent(id)}?revision=${revision}`, { method: "DELETE" }),
+    validate: (document: DeskDefinition, signal: AbortSignal) =>
+      request<{ valid: boolean }>("/api/desk/validate", { method: "POST", body: JSON.stringify(document), signal }),
+    plan: (id: string, asOf?: string) => {
+      const params = new URLSearchParams({ definition_id: id });
+      if (asOf) params.set("as_of", asOf);
+      return request<DeskPlan>(`/api/desk/plan?${params}`);
+    },
+    launch: (body: { definition_id: string; revision: number; as_of?: string; language?: string; user_vars: Record<string, string> }) =>
+      request<{ id: string; status: string }>("/api/desk/runs", {
+        method: "POST", body: JSON.stringify(body),
+      }),
+    runs: (sessionId?: string) => request<DeskRunSummary[]>(
+      `/api/desk/runs${sessionId ? `?${new URLSearchParams({ session_id: sessionId })}` : ""}`,
+    ),
+    evidence: (id: string, nodeId?: string, snapshotId?: string) => {
+      const params = new URLSearchParams();
+      if (nodeId) params.set("node_id", nodeId);
+      if (snapshotId) params.set("snapshot_id", snapshotId);
+      return request<DeskEvidence>(`/api/desk/runs/${encodeURIComponent(id)}/evidence?${params}`);
+    },
+    debates: (id: string) => request<DeskDebate[]>(`/api/desk/runs/${encodeURIComponent(id)}/debates`),
+    download: async (id: string) => {
+      const blob = await performRequest(`/api/desk/runs/${encodeURIComponent(id)}/report`, { headers: authHeaders() },
+        (response) => response.blob());
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "report.md";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+  },
+
   // Swarm API
   listSwarmPresets: () => request<SwarmPreset[]>("/swarm/presets"),
   createSwarmRun: (preset_name: string, user_vars: Record<string, string>) =>
     request<{ id: string; status: string }>("/swarm/runs", {
       method: "POST",
-      body: JSON.stringify({ preset_name, user_vars }),
+      body: JSON.stringify({ preset_name, user_vars, language: i18n.resolvedLanguage }),
     }),
   listSwarmRuns: () => request<SwarmRunSummary[]>("/swarm/runs"),
   getSwarmRun: (id: string) => request<Record<string, unknown>>(`/swarm/runs/${id}`),
-  swarmSseUrl: (id: string) => withAuthTicket(`${BASE}/swarm/runs/${id}/events`),
+  swarmSseUrl: (id: string, lastIndex = 0) => {
+    const url = `${BASE}/swarm/runs/${id}/events`;
+    return withAuthTicket(lastIndex ? appendQueryParam(url, "last_index", String(lastIndex)) : url);
+  },
   cancelSwarmRun: (id: string) =>
     request<{ status: string }>(`/swarm/runs/${id}/cancel`, { method: "POST" }),
   retrySwarmRun: (id: string, resume = false) =>
@@ -2734,28 +2789,91 @@ export interface ToolTrailItem {
   timestamp?: number;
 }
 
-export interface PaperPosition { symbol: string; qty: number; avg_cost: number }
-export interface PaperOrder { symbol: string; side: "buy" | "sell"; qty: number; limit?: number }
-export interface PaperResult {
-  code?: string; message?: string;
-  end_state?: { cash: number; positions: PaperPosition[] };
-  fills?: { trade_date: string; symbol: string; side: string; qty: number; price: number; fee: number }[];
-  rejected_orders?: { trade_date: string; symbol: string; reason_code: string }[];
-  nav_series?: { date: string; nav: number; cash: number }[];
-  warnings?: string[];
-  data_provenance?: { source: string; bars_as_of: string | null };
+export interface PaperPosition { symbol: string; qty: number; avg_cost: number | string }
+export interface PaperSummary {
+  shadow?:number;
+  id: string; label: string; base_currency: string; mode: "manual" | "strategy";
+  cursor_utc: string; hidden: number; legacy_market: string | null;
 }
-export interface PaperAccount {
-  id: string; label: string; market: "cn_a" | "hk" | "us"; currency: string;
-  start_on: string; last_date: string | null; revision: number;
-  account_state: { cash: number; positions: PaperPosition[] };
-  last_result: PaperResult | null;
+export interface PaperPoint {
+  date: string; nav_base: string; cash_base: string; provisional: number;
+  hindsight: number; isolation_level: string | null;
+}
+export interface PaperAccount extends PaperSummary {
+  daily?: {
+    status: "waiting" | "settled" | "pending" | "catching_up" | "incident";
+    checked: string;
+    day: string | null;
+    reason?: string | null;
+    diagnosis?: string;
+    agent_error?: boolean;
+    last_success?: string | null;
+  };
+  comparison?:Comparison|null;
+  fx_orders?:{id:string;from_ccy:string;to_ccy:string;from_amount:string;to_amount:string|null;status:string}[];
+  cash: Record<string, string>; positions: PaperPosition[]; nav: PaperPoint[];
+  report: { total_return: number | null; max_drawdown: number | null };
+  orders: {id: string; symbol: string; side: string; qty: number; status: string; reason_code?: string}[];
+  fills: {id: string; session_date: string; symbol: string; side: string; qty: number; price: string; fee: string}[];
+  events: {id: number; instant: string; code: string; detail: Record<string,unknown>}[];
+  versions: {binding_id: string; sha256: string; stored_at_utc: string}[];
+}
+export interface PaperPreview {
+  version: string; symbols: string[];
+  differences: {market: "us" | "hk" | "cn_a"; backtest_slippage: number; whole_shares: boolean};
 }
 export const paperApi = {
-  list: () => request<PaperAccount[]>("/api/paper-accounts"),
-  create: (body: { label: string; market: string; start: string; account_state: { cash: number; positions: PaperPosition[] } }) =>
-    request<PaperAccount>("/api/paper-accounts", { method: "POST", body: JSON.stringify(body) }),
-  advance: (id: string, body: { expected_revision: number; to_date: string; orders?: PaperOrder[]; strategy_path?: string }) =>
-    request<{ account: PaperAccount; result: PaperResult; committed: boolean }>(`/api/paper-accounts/${encodeURIComponent(id)}/advance`, { method: "POST", body: JSON.stringify(body) }),
-  history: (id: string) => request<PaperResult[]>(`/api/paper-accounts/${encodeURIComponent(id)}/history`),
+  list: (hidden = false) => request<PaperSummary[]>(`/api/paper-accounts?include_hidden=${hidden}&limit=500`),
+  get: (id: string) => request<PaperAccount>(`/api/paper-accounts/${encodeURIComponent(id)}`),
+  preview: (id: string) => request<PaperPreview>(`/api/paper-strategy?run_id=${encodeURIComponent(id)}`),
+  write: (body: Record<string,unknown>) =>
+    request<{id?: string; status?: string; reason?: string; market?: string}>("/api/paper-accounts",
+      { method: "POST", body: JSON.stringify(body) }, 35000),
 };
+
+export interface PersonalVersion {
+  opening?:{cash:string;nav:number;holdings:Record<string,number>;costs?:Record<string,string>}
+  version: string; source_id: string; through: string; market: string; run_id: string | null
+  quarters: {quarter:string; passed:boolean; reason?:string; matched?:number; actual?:number; p?:number; f1?:number}[]
+  model: null | { hold:number; stop:number; weight:number; train_end:string; benchmark:string;
+    leaves:{id:number; conditions:[string,boolean,number][]; positives:number;total:number}[] }
+}
+export interface Comparison {
+  source_id:string;version:string;anchor:string; real_through:string; paper_through:string|null
+  through:string|null; stopped:boolean; reason:string|null; difference_pp:number|null
+  curve:{date:string;real:number;paper:number}[]
+  risk?:Record<"real"|"paper",{max_drawdown:number}>
+  attribution?:{currency:string;fees_saved:number;unexplained:number}
+  activity?:{real:number;paper:number}
+  exposure?:{real:number|null;paper:number|null}
+  segments?:{version?:string;effective?:string;anchor?:string}[]
+  deviations?:{real_only:number;paper_only:number;same_day:number}
+}
+export interface PersonalResult {
+  account_id?:string;version?:string;run_id?:string;start?:string;end?:string
+  execution?:string; sessions?:number;benchmark?:string;metrics?:{below_minimum?:number;minimum_by_symbol?:Record<string,number>;total_return:number;max_drawdown:number;gross_turnover:number;fees:number;total_trades:number}
+  variants?:{hold:number;metrics:{total_return:number}}[]
+  periods?:{quarter:string;return:number;market_return:number}[]
+  windows?:{test_start:string;test_end:string;real_return:number;paper_return:number}[]
+}
+export const personalApi = {
+  list: () => request<PersonalVersion[]>("/api/personal-strategies"),
+  execute: (body: Record<string,unknown>) => request<PersonalResult>("/api/personal-strategies",
+    {method:"POST",body:JSON.stringify(body)},310000)
+}
+
+
+export interface CombinedComparison {
+  currency: string;
+  anchor: string | null;
+  through: string | null;
+  reason: string | null;
+  difference_pp: number | null;
+  real_nav?: number;
+  paper_nav?: number;
+  curve: {date:string;real:number;paper:number;fx_date:string|null}[];
+}
+export const combineShadows = (account_ids: string[],base_currency:string) =>
+  request<CombinedComparison>("/api/personal-strategies", {
+    method: "POST",body:JSON.stringify({action:"combine",account_ids,base_currency})
+  },310000);
