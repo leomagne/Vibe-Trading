@@ -55,6 +55,8 @@ export interface SwarmRunStatus {
   completedAt?: number;
   finalReport?: string;
   reportIsPartial?: boolean;
+  can_resume?: boolean;
+  can_retry?: boolean;
   agents: SwarmAgentStatus[];
   // Run-level cost telemetry. Names mirror the GET /swarm/runs/{id} response,
   // but the values arrive from swarm events or, on replay, are hydrated from
@@ -85,6 +87,7 @@ export interface AgentMessage {
   stage?: string;
   /** Shadow Account id if render_shadow_report fired in this turn (RunCompleteCard renders a "View Shadow Report" button). */
   shadowId?: string;
+  paperAccountId?: string;
   plan?: { plan_id?: string; steps: Array<{ step: string; status: string }> };
   question?: { question_id: string; prompt: string; options: string[]; allow_free_text?: boolean };
   images?: Array<{ path: string; mime_type?: string; alt?: string; download_url?: string }>;

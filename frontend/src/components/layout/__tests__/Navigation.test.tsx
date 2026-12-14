@@ -39,8 +39,8 @@ it("explains the backtest prerequisite and the separate location of chat-generat
 it("resets page help on navigation and states the scheduler prerequisite", () => {
   renderNavigation("/reports");
   fireEvent.click(screen.getByText("How to use Backtest reports"));
-  fireEvent.click(screen.getByRole("link", { name: "Scheduled research" }));
-  const summary = screen.getByText("How to use Scheduled research");
+  fireEvent.click(screen.getByRole("link", { name: "Automations" }));
+  const summary = screen.getByText("How to use Automations");
   expect(summary.closest("details")).not.toHaveAttribute("open");
   fireEvent.click(summary);
   expect(screen.getByText(/local scheduler must be enabled/)).toBeVisible();
@@ -52,7 +52,7 @@ it("opens a labeled feature menu in compact mode and returns focus on Escape", (
   fireEvent.click(trigger);
   const menu = screen.getByRole("navigation", { name: "Browse features" });
   expect(within(menu).getByText("Options analysis")).toBeVisible();
-  expect(within(menu).getByText("Scheduled research")).toBeVisible();
+  expect(within(menu).getByText("Automations")).toBeVisible();
   expect(within(menu).getByText("Trading status")).toBeVisible();
   expect(within(menu).getAllByRole("link")).toHaveLength(13);
   fireEvent.keyDown(document, { key: "Escape" });
@@ -75,5 +75,5 @@ it("links paper accounts and explains completed-session simulation", () => {
   expect(screen.getByRole("link", { name: "Paper trading" })).toHaveAttribute("aria-current", "page");
   fireEvent.click(screen.getByText("How to use Paper trading"));
   expect(screen.getByText(/No broker orders are sent/)).toBeVisible();
-  expect(screen.getByText(/Only completed daily bars can settle/)).toBeVisible();
+  expect(screen.getByText(/When enabled, daily settlement runs about 30 minutes after close. Only exceptions trigger AI diagnosis/)).toBeVisible();
 });
