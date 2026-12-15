@@ -74,6 +74,8 @@
   - **Eksekusi lintas proses dan [kotak tugas terpadu](guides/cli-and-api.md#research-task-inbox)** — Worker terpisah mengambil tugas dari antrean persisten SQLite. Kotak tugas menampilkan keputusan tertunda, status eksekusi, dan laporan backtest. [Penerapan di server pribadi yang selalu aktif](guides/cli-and-api.md#run-on-a-server-while-the-client-is-offline) memungkinkan tugas yang sudah dikirim terus berjalan setelah klien terputus.
   - **[Riset berbasis peristiwa](guides/cli-and-api.md#ask-a-question-when-an-event-arrives)** — Aturan mengevaluasi imbal hasil periode, penurunan maksimum, atau peristiwa eksternal. Persetujuan diperlukan secara default. Eksekusi otomatis dapat diaktifkan secara khusus. Agen memilih analisis berikutnya berdasarkan hasil sebelumnya. Sistem menyaring peristiwa duplikat serta membatasi frekuensi dan jumlah panggilan.
   - **[Otomatisasi](guides/cli-and-api.md#scheduled-research)** — Selama layanan aktif, akun simulasi dan akun bayangan baru diperbarui otomatis setiap hari. Tesis investasi baru ditinjau setelah 1, 3, dan 6 bulan. Setiap tugas menampilkan status server, hasil terakhir, dan jadwal berikutnya. Jadwal riset yang diimpor dijeda. Riset otomatis dan ringkasan dapat dikenai biaya penggunaan model.
+  - **Alpha Zoo dan simulasi perdagangan** — Gunakan [`alpha bench --costs`](guides/research.md#strategy--backtesting) untuk membandingkan imbal hasil faktor dengan rasio informasi tertinggi dalam sampel sebelum dan sesudah memperhitungkan slippage, dampak pasar, dan biaya pinjam saham. Dalam simulasi lima menit, semua order untuk simbol yang sama berbagi satu batas volume per candle.
+  - **Desk** — Semua peserta dan percobaan ulang dalam satu langkah berbagi anggaran langkah tersebut. Gunakan `/desk` sebagai pengganti perintah `/swarm` yang sudah dihapus. Laporan lama tetap tersedia di Desk.
 
 - **2026-12-14** 🧩 **Susun tim dan minta pemeriksaan independen di Desk** — Pilih «Susun tim» atau seret peran ke kanvas, kunci langkah, lalu simpan alur kerja. Saat riset berlangsung, analis bisa mengundang pakar untuk menghitung ulang secara independen dengan satu panggilan model. Desk memeriksa skenario dasar dan skenario stres dengan ambang yang sama. Ketua komite dapat berfokus pada keputusan dan laporan akhir. Jika terhenti, lanjutkan dari hasil yang sudah diverifikasi. [Panduan pratinjau Desk](guides/research.md#desk-workflows)
 
@@ -278,7 +280,7 @@ Anda juga dapat memilih sumber tertentu. Instal `vibe-trading-ai[ashare]` untuk 
 |---|---|
 | Alpha Zoo | Uji sinyal Qlib, Alpha101, GTJA, serta pustaka akademis dan fundamental. Bandingkan koefisien informasi antarhorizon lalu uji dengan jendela waktu bergulir. |
 | Mesin backtest | Modelkan batas harga saham A, biaya pendanaan kripto, atau margin kontrak berjangka. Gunakan modal bersama lintas pasar dan periksa setiap eksekusi. |
-| Lab opsi | Susun spread per kaki, bandingkan hasil saat jatuh tempo dan Greeks, lalu uji perubahan harga spot dan volatilitas tersirat. Ekspor permintaan dan hasil analisis yang persis sebagai JSON atau seluruh grid jatuh tempo dan skenario sebagai CSV. Alat `options_strategy_compare` agent/MCP membandingkan hingga empat strategi pada grid spot/IV yang sama dengan P&L relatif terhadap baseline. |
+| Lab opsi | Susun spread per kaki, bandingkan hasil saat jatuh tempo dan Greeks, lalu uji perubahan harga spot dan volatilitas tersirat. Ekspor permintaan dan hasil analisis yang persis sebagai JSON atau seluruh grid jatuh tempo dan skenario sebagai CSV. Alat `options_payoff` / `analyze_options_payoff` agent/MCP membandingkan hingga enam strategi pada grid spot/IV yang sama dengan P&L relatif terhadap baseline. |
 | Risiko portofolio | Periksa drawdown, VaR, dan expected shortfall. Pisahkan pengaruh alokasi dan pemilihan saham lewat atribusi Brinson dan lihat perubahan korelasi pasar. |
 | Pemantauan strategi | Simpan strategi atau faktor sebagai ide dalam proyek riset. Backtest yang diberi id-nya membentuk riwayat pengukuran, pemindaian penurunan menandai rasio Sharpe atau koefisien informasi yang melemah, dan strategi tersimpan hanya direkomendasikan dengan bukti per rezim pasar yang memadai dan baru. |
 
@@ -287,7 +289,7 @@ Anda juga dapat memilih sumber tertentu. Instal `vibe-trading-ai[ashare]` untuk 
 | Fitur | Kegunaan |
 |---|---|
 | Portofolio | Gabungkan posisi broker dalam satu snapshot hanya baca atau impor berkas extraETF. Masukkan bobot sasaran untuk memperkirakan perubahan nilai tiap posisi. |
-| Trading simulasi | Majukan akun tersimpan satu hari bursa untuk melihat transaksi, kas, dan nilai aset bersih. Anda juga dapat memutar ulang sesi saham A per lima menit dalam simulasi terpisah. Alat `paper_trade_reconcile` agent/MCP memeriksa biaya, kas, posisi, dan aritmetika NAV secara independen tanpa akses pasar atau broker. |
+| Trading simulasi | Buat akun harian atau lima menit untuk saham A Tiongkok dari kas atau posisi awal. Simulasikan dan periksa pesanan tanpa menyimpan. [`paper_trade`](agent/src/paper/README.md) |
 | Akun bayangan | Impor jurnal broker, periksa biaya dan kebiasaan transaksi, lalu bandingkan hasil aktual dengan simulasi berbasis aturan. |
 | Koneksi broker | Atur koneksi lewat CLI atau web dan uji dengan membaca data. Tetapkan batas simbol, order, dan eksposur sebelum transaksi riil. Tombol penghentian menghentikan aktivitas riil. |
 
@@ -386,20 +388,20 @@ Jalankan `vibe-trading` untuk membuka terminal. Ketik `/help` untuk menelusuri p
 | Perintah | Kegunaan |
 |---|---|
 | `/model` | Ganti penyedia atau model sesi. |
-| `/history` | Telusuri dan lanjutkan percakapan lama. |
+| `/history` | Tampilkan daftar sesi tersimpan. |
 | `/show <run-id>` | Periksa hasil eksekusi tersimpan. |
-| `/pine` | Ekspor strategi sebagai indikator Pine Script. |
+| `/pine <run_id>` | Tampilkan berkas Pine Script yang sudah ada untuk proses ini. |
 
 Dari shell, `vibe-trading alpha list` menampilkan pustaka faktor, `vibe-trading playbook list` menampilkan templat riset terjadwal, dan `vibe-trading project list` menampilkan proyek riset Anda.
 
 ## 💡 Contoh
 
-- Bandingkan AAPL dan MSFT selama 2024. Bulan mana yang menyumbang selisih imbal hasil terbesar? Lanjutkan dengan `/history`.
+- Bandingkan AAPL dan MSFT selama 2024. Bulan mana yang menyumbang selisih imbal hasil terbesar? Lanjutkan dengan `vibe-trading resume <session_id>`.
 - Gunakan `/journal` untuk menganalisis ekspor transaksi dan `/shadow` untuk membandingkannya dengan aturan alternatif.
 - Pilih saham dan ikuti argumen optimistis dan pesimistis hingga laporan akhir komite.
 
 ```bash
-vibe-trading --swarm-run investment_committee '{"target":"TSLA","market":"US"}'
+vibe-trading desk run investment_committee '{"target":"TSLA","market":"US"}'
 ```
 
 ## 🌐 Server API

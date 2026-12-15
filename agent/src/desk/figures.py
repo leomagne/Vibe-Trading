@@ -90,7 +90,6 @@ _COUNT_FIELDS = frozenset({
     "volume", "volume_sum", "open_interest", "openinterest", "trade_count", "shares", "shares_outstanding",
     "weightedaveragenumberofdilutedsharesoutstanding", "weightedaveragenumberofsharesoutstandingbasic",
 })
-_FIELD_REF = re.compile(r"(?m)^ref:[ \t]+([^\s]+?)::([^\r\n]+)\r?$")
 _PATH_KEY = r"[^.\[\]\s]+"
 _PATH_INDEX = r'\[(?:\d+|"(?:[^"\\\]]|\\.)*")\]'
 _FIELD_PATH = re.compile(rf"(?:{_PATH_KEY}|{_PATH_INDEX})(?:{_PATH_INDEX})*(?:\.{_PATH_KEY}(?:{_PATH_INDEX})*)*")
@@ -169,10 +168,6 @@ def _displayed_figures(text: str) -> Iterator[_Figure]:
             yield figure
         except DecimalException:
             continue
-
-
-def _field_refs(text: str) -> tuple[str, tuple[tuple[str, str], ...]]:
-    return _FIELD_REF.sub("", text).rstrip(), tuple((m[1], m[2].strip()) for m in _FIELD_REF.finditer(text))
 
 
 def _exact_path(path: str) -> tuple[str | int, ...]:
@@ -261,32 +256,6 @@ def _observed_figure(value: object, unit: str | None) -> tuple[Decimal, str | No
         except DecimalException:
             pass
     return None
-
-
-def _count_scope(text: str, value: object, path: tuple[str, ...] | None) -> tuple[int, bool] | None:
-    if path is None or not re.fullmatch(r"\d{1,3}(?:,\d{3})*|\d+", text.strip()):
-        return None
-    pages = []
-    for key in (*path, None):
-        if isinstance(value, Mapping):
-            pages.extend(value[name] for name in ("paging", "_paging", "pagination") if name in value)
-        if key is not None:
-            if not key or key.startswith("_") or not isinstance(value, Mapping):
-                return None
-            value = value.get(key)
-    if not isinstance(value, (list, tuple)) or Decimal(text.strip().replace(",", "")) != len(value):
-        return None
-    # A paginated result is a total only when it certifies the first and last
-    # record are on this page. Unknown or malformed paging stays page-local.
-    complete = bool(pages) and all(
-        isinstance(page, Mapping) and page.get("complete") is True
-        and type(page.get("offset")) is int and page["offset"] == 0
-        and type(page.get("returned")) is int and type(page.get("total")) is int
-        and page["returned"] == page["total"] >= len(value)
-        and page.get("next_offset") is None
-        for page in pages
-    )
-    return len(value), complete
 
 
 def _observed_date(value: object) -> date | None:

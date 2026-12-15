@@ -81,6 +81,8 @@
   - **Cross-process execution and a [unified task inbox](guides/cli-and-api.md#research-task-inbox)** — An independent worker claims jobs from a persistent SQLite queue. The inbox links pending decisions, execution status and backtest reports. [Self-hosting](guides/cli-and-api.md#run-on-a-server-while-the-client-is-offline) on an always-on server lets submitted jobs continue after the client disconnects.
   - **[Event-driven research](guides/cli-and-api.md#ask-a-question-when-an-event-arrives)** — Rules evaluate period returns, drawdowns or external events. Review is the default, with automatic execution available by opt-in. The agent selects each analysis from prior results. Event deduplication, cooldowns and call budgets limit repeated work.
   - **[Automations](guides/cli-and-api.md#scheduled-research)** — While the service is online, new paper and shadow accounts settle daily by default. New investment theses receive 1-, 3- and 6-month reviews. Each task shows host availability, last result and next run. Imported research schedules start paused. Automated research and summaries may incur model fees.
+  - **Alpha Zoo and paper trading** — Use [`alpha bench --costs`](guides/research.md#strategy--backtesting) to compare gross and net returns for the factor with the highest in-sample IR. The replay includes slippage, market impact and short borrow fees. In five-minute paper trading, orders for the same symbol now share one volume cap per bar.
+  - **Desk** — All seats and retries within a step share its budget. Use `/desk` in place of the retired `/swarm` command. Archived reports remain available in Desk.
 
 - **2026-12-14** 🧩 **Build a research team in Desk** — Choose **Build my team** or drag roles onto the canvas, lock steps and save the workflow. An analyst can invite a specialist mid-run for a fresh calculation in one model call. The chair can focus on the final decision while Desk checks the base and stress cases against the same limit. Resume interrupted work from verified results. [Desk preview guide](guides/research.md#desk-workflows)
 
@@ -307,7 +309,7 @@ Yahoo `4H`/`4h` requests aggregate hourly OHLCV into four-hour bars aligned to U
 |---|---|
 | Alpha Zoo | Benchmark signals from Qlib, Alpha101, GTJA and the academic and fundamental libraries. Compare information coefficients across horizons, then check whether the result survives a walk-forward test. |
 | Backtest engines | Model A-share price limits, crypto funding or futures margin. Use a shared capital pool for a cross-market strategy and inspect the individual fills behind its returns. The Run Detail factor attribution uses the saved opening-bar benchmark return when available. |
-| Options Lab | Build a spread leg by leg. Save named alternatives to overlay their backend-computed expiry curves with distinct colors on the same spot axis, then compare return metrics. Select any two saved strategies to inspect their raw and baseline-relative spot × IV grids on one completed snapshot, using at most 201 spot points. Both strategies keep the shared stock position from that snapshot. Inspect the Greeks and see how each position responds to a change in spot price and implied volatility. Export the exact analysis request and result as JSON, or export the primary and saved-alternative expiry/scenario grids together with comparison outcomes as CSV. Both exports check every successful alternative for complete, aligned grids. The `options_strategy_compare` Agent/MCP tool compares up to four strategies on a shared spot/IV grid with baseline-relative P&L. |
+| Options Lab | Build a spread leg by leg. Save named alternatives to overlay their backend-computed expiry curves with distinct colors on the same spot axis, then compare return metrics. Select any two saved strategies to inspect their raw and baseline-relative spot × IV grids on one completed snapshot. Both strategies keep the shared stock position from that snapshot. Inspect the Greeks and see how each position responds to a change in spot price and implied volatility. Export the exact analysis request and result as JSON, or export the primary and saved-alternative expiry/scenario grids together with comparison outcomes as CSV. Both exports check every successful alternative for complete, aligned grids. The `options_payoff` / `analyze_options_payoff` Agent/MCP tool compares up to six strategies on a shared spot/IV grid with baseline-relative P&L. |
 | Portfolio risk | Inspect drawdowns, estimate value at risk and expected shortfall, or use Brinson attribution to separate allocation from stock selection. Risk X-Ray reports each holding's signed contribution to portfolio volatility, including hedges that offset risk. The correlation view shows when markets start moving together. |
 | Strategy tracking | Keep a strategy or factor as an idea in a research project. Backtests tagged with its id build its bench history, a decay scan flags a falling Sharpe ratio or information coefficient, and a stored strategy is recommended only on adequate, fresh regime evidence. |
 
@@ -318,7 +320,7 @@ Risk X-Ray includes `risk_contributions` in the Agent tool response and saved JS
 | Feature | What you can do |
 |---|---|
 | Portfolio | Bring read-only broker holdings into one snapshot or import an extraETF export. Enter target weights to preview the value change for each holding. |
-| Paper trading | Advance a saved account one trading day and inspect fills, cash and NAV. A separate five-minute A-share research step supports caller order IDs and a deterministic cancel schedule, with partial fills preserved. [Cancellation timing and limits](agent/src/tools/paper_trade/README.md#caller-cancellation-pt-v14) are explicit; this is not a live order session. The `paper_trade_reconcile` agent/MCP tool independently checks fees, cash, positions and NAV arithmetic without market or broker access. |
+| Paper trading | Create a daily or A-share five-minute account from cash or a snapshot. Replay orders without saving, then check fills, fees, cash and NAV. [`paper_trade`](agent/src/paper/README.md) |
 | Shadow Account | Import your broker’s trade journal, inspect fees and trading habits, then compare the actual trades with a rule-based replay. |
 | Broker connections | Set up a connection in the CLI or Web and test it with a read. For supported live profiles, set symbol, order and exposure limits before enabling trading. The kill switch halts live activity. |
 
@@ -419,9 +421,9 @@ Start `vibe-trading` for the interactive terminal. Type `/help` at the prompt to
 | Command | Use it to |
 |---|---|
 | `/model` | Switch the provider or model for the session. |
-| `/history` | Browse and resume a prior conversation. |
+| `/history` | List saved sessions. |
 | `/show <run-id>` | Inspect the results of a saved run. |
-| `/pine` | Export the current strategy as a Pine Script indicator. |
+| `/pine <run_id>` | Show the run’s existing Pine Script file. |
 
 From the shell, `vibe-trading alpha list` browses the factor libraries, `vibe-trading playbook list` shows the scheduled research templates and `vibe-trading project list` shows your research projects.
 
@@ -439,12 +441,12 @@ missing names and data gaps are recorded in the result's `_meta`.
 
 ## 💡 Examples
 
-- **Compare stocks.** Ask “Compare AAPL and MSFT over 2024. Which month accounts for the largest gap in returns?” Resume the conversation later with `/history`.
+- **Compare stocks.** Ask “Compare AAPL and MSFT over 2024. Which month accounts for the largest gap in returns?” Resume the conversation later with `vibe-trading resume <session_id>`.
 - **Review your trades.** Use `/journal` to analyze your exported trade history, then `/shadow` to compare your trades with a rule-based alternative.
 - **Run an investment committee.** Choose a stock and follow the bull and bear cases through to the final report.
 
 ```bash
-vibe-trading --swarm-run investment_committee '{"target":"TSLA","market":"US"}'
+vibe-trading desk run investment_committee '{"target":"TSLA","market":"US"}'
 ```
 
 ## 🌐 API Server

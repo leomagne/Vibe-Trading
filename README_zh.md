@@ -74,6 +74,8 @@
   - **跨进程执行与[统一任务收件箱](guides/cli-and-api.md#research-task-inbox)** — 独立 Worker 从 SQLite 持久化队列领取任务。收件箱集中展示待确认事项、执行状态和回测报告。[自托管部署](guides/cli-and-api.md#run-on-a-server-while-the-client-is-offline)支持客户端离线后继续执行已提交到常在线服务器的任务。
   - **[事件驱动研究](guides/cli-and-api.md#ask-a-question-when-an-event-arrives)** — 订阅规则可根据区间收益率、最大回撤或外部事件触发研究。规则默认要求确认，也可启用自动执行。Agent 根据每轮结果选择下一步分析，受事件去重、冷却时间和调用预算约束。
   - **[自动化调度](guides/cli-and-api.md#scheduled-research)** — 服务在线时，新建模拟账户和影子账户默认每日自动结算，新投资观点在 1、3、6 个月后复盘。可按任务查看宿主状态、上次结果和下次执行时间。旧版定时研究任务迁移后保持暂停。自动研究和摘要可能产生模型费用。
+  - **Alpha Zoo 与模拟交易** — 用 [`alpha bench --costs`](guides/research.md#strategy--backtesting) 回放样本内信息比率最高的因子，对比扣除滑点、市场冲击和融券费用前后的收益。5 分钟模拟交易中，同一标的的订单在每根 K 线内共用一个成交量上限。
+  - **Desk** — 同一步骤的所有席位和重试共用该步骤的预算。原 `/swarm` 命令已下线，请改用 `/desk`。历史报告仍可在 Desk 查看。
 
 - **2026-12-14** 🧩 **Desk 支持按需组队和独立复核** — 点击「让 Agent 组队」，或在画布上拖拽角色、锁定步骤并保存流程。研究途中，分析师可以临时邀请专家，用一次模型调用独立复算。Desk 按同一门槛核对基础与压力情景，投委会主席可只负责最终判断和成稿。中断后可复用已校验的成果继续研究。 [Desk 预览版指南](guides/research.md#desk-workflows)
 
@@ -286,7 +288,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 |---|---|
 | Alpha Zoo | 评测 Qlib、Alpha101、GTJA、学术与基本面因子，比较不同期限的 IC，并用滚动样本外检验复核。 |
 | 回测引擎 | 模拟 A 股涨跌停、加密资产资金费率与期货保证金，跨市场共享资金池并逐笔检查成交。 |
-| 期权实验室 | 逐腿构建价差，查看到期损益、希腊字母以及现货价格与隐含波动率变化的影响。可将精确的分析请求和结果导出为 JSON，或将完整到期与情景网格导出为 CSV。 `options_strategy_compare` agent/MCP 工具可在统一现货/IV 网格上比较最多四个策略，并给出相对基准损益。 |
+| 期权实验室 | 逐腿构建价差，查看到期损益、希腊字母以及现货价格与隐含波动率变化的影响。可将精确的分析请求和结果导出为 JSON，或将完整到期与情景网格导出为 CSV。 `options_payoff` / `analyze_options_payoff` agent/MCP 工具可在统一现货/IV 网格上比较最多六个策略，并给出相对基准损益。 |
 | 组合风险 | 查看回撤、VaR 和预期损失，用 Brinson 区分配置与选股贡献。风险透视的 JSON 与 Markdown 报告列出各持仓对组合波动率的贡献，保留对冲资产的负贡献，并观察市场相关性的变化。 |
 | 策略跟踪 | 把策略或因子作为研究项目中的想法保存。带其 id 的回测构成基准历史，衰减扫描提示夏普比率或因子 IC 的下滑；只有充分且新鲜的市场状态证据才会让已存策略被推荐。 |
 
@@ -297,7 +299,7 @@ vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --to
 | 功能 | 用法 |
 |---|---|
 | 投资组合 | 汇总券商只读持仓快照或导入 extraETF 文件，输入目标权重预览各持仓的金额变化。 |
-| 模拟交易 | 已保存账户可逐个交易日推进，查看成交、现金和净值。独立的 A 股五分钟研究步骤支持自定义订单 ID 和确定性撤单计划，保留已成交部分；[撤单时点与限制](agent/src/tools/paper_trade/README.md#caller-cancellation-pt-v14)有明确说明，不是实盘订单会话。`paper_trade_reconcile` agent/MCP 工具可独立核对费用、现金、持仓和 NAV 恒等式，无需访问行情或券商。 |
+| 模拟交易 | 用现金或持仓快照创建日线或 A 股五分钟模拟账户，也可单次试算并核对成交、费用、现金和净值。 [`paper_trade`](agent/src/paper/README.md) |
 | 影子账户 | 导入券商成交记录，检查费用和交易习惯，对照按规则回放与实际成交。 |
 | 券商连接 | 通过 CLI 或 Web 配置连接并测试读取。支持实盘的配置须先设定标的、订单和敞口限额，可一键停止实盘。 |
 
@@ -396,20 +398,20 @@ PyPI 发行包包含 CLI、API 和 MCP 服务。前端开发和本地模型配�
 | 命令 | 用途 |
 |---|---|
 | `/model` | 切换当前会话的模型或服务商。 |
-| `/history` | 浏览并继续旧对话。 |
+| `/history` | 列出已保存的会话。 |
 | `/show <run-id>` | 查看已保存的运行结果。 |
-| `/pine` | 将当前策略导出为 Pine Script 指标。 |
+| `/pine <run_id>` | 查看该次运行已有的 Pine Script 文件。 |
 
 在 shell 中用 `vibe-trading alpha list` 浏览因子库，用 `vibe-trading playbook list` 查看定时研究模板，用 `vibe-trading project list` 查看研究项目。
 
 ## 💡 示例
 
-- 比较 AAPL 与 MSFT 在 2024 年的表现，哪个月的收益差距最大？用 `/history` 继续对话。
+- 比较 AAPL 与 MSFT 在 2024 年的表现，哪个月的收益差距最大？用 `vibe-trading resume <session_id>` 继续对话。
 - 用 `/journal` 分析导出的成交记录，再用 `/shadow` 比较按规则交易的结果。
 - 选一只股票，跟随投委会的多空辩论直到最终报告。
 
 ```bash
-vibe-trading --swarm-run investment_committee '{"target":"TSLA","market":"US"}'
+vibe-trading desk run investment_committee '{"target":"TSLA","market":"US"}'
 ```
 
 ## 🌐 API 服务

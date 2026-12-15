@@ -6,6 +6,7 @@ import json
 from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -17,8 +18,8 @@ from evals.desk_ab.judge_pack import _report_text
 from evals.desk_ab.run_arms import ARMS, ArmResult, UnsettledUsage, _run, main, run_wave
 from evals.desk_ab.snapshot import _read, _write
 from src.providers.settings import resolve_config
-from src.swarm.models import RunStatus, SwarmRun
-from src.swarm.store import SwarmStore
+from src.run_store.models import RunStatus, SwarmRun
+from src.run_store.store import SwarmStore
 
 from .test_desk_ab import IDENTITY, _blind_scores, _charge, _report, experiment as experiment
 
@@ -241,10 +242,13 @@ def d1_archive(tmp_path, monkeypatch):
     import subprocess
     import tarfile
 
-    from evals.desk_ab import legacy
+    from evals.desk_ab.archive import d1 as legacy
 
     archive = tmp_path / "archive"
-    packed = subprocess.check_output(["git", "archive", legacy.REVISION, "agent/src", "agent/evals"])
+    packed = subprocess.check_output(
+        ["git", "archive", legacy.REVISION, "agent/src", "agent/evals"],
+        cwd=Path(__file__).resolve().parents[3],
+    )
     with tarfile.open(fileobj=io.BytesIO(packed)) as snapshot:
         snapshot.extractall(archive, filter="data")
     monkeypatch.setattr(legacy, "verify_d1_worktree", lambda path: archive)
@@ -252,7 +256,7 @@ def d1_archive(tmp_path, monkeypatch):
 
 
 def test_disclosure_uses_custom_snapshot_from_stdin(experiment, d1_archive, monkeypatch):
-    from evals.desk_ab import legacy
+    from evals.desk_ab.archive import d1 as legacy
     from evals.desk_ab.snapshot import read_snapshot
     from src.providers.settings import ModelOptions, ProviderConfig
 
@@ -290,7 +294,7 @@ sys.addaudithook(prohibit_network)
 def test_disclosure_uses_archived_tool_scopes_and_rejects_child_provider_drift(
     experiment, d1_archive, tmp_path, monkeypatch,
 ):
-    from evals.desk_ab import legacy
+    from evals.desk_ab.archive import d1 as legacy
     from evals.desk_ab.snapshot import read_snapshot
     from src.config.accessor import reset_env_config
 

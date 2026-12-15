@@ -84,16 +84,16 @@ entries and the assumed exits and sizing. Choose historical replay, original or
 cross-market backtesting, a new ordinary simulation, or a forward shadow account
 from the latest reconciled source. A shadow account follows its frozen strategy
 independently. Compare only shared closes after activation. See the
-[CLI examples and data requirements](../agent/src/tools/paper_trade/README.md).
+[CLI examples and data requirements](../agent/src/paper/README.md).
 
 **Daily paper trading** is available in the Web sidebar (`/paper-trading`),
 `vibe-trading paper`, and the authenticated `/api/paper-accounts` API. Ask the agent to set up an account with starting cash and optional holdings.
 With automatic settlement enabled, completed daily bars update the ledger
 without model calls. Check fills, rejections and NAV history in the dashboard. Strategy history stops before the
 execution date, and each day receives the ledger after preceding fills. The
-agent/MCP `paper_trade_step` remains a stateless research primitive.
+agent/MCP tool `paper_trade` supports new accounts from external opening cash and positions, unsaved simulations and reconciliation.
 
-**Five-minute A-share simulation (since 0.1.19).** `paper_trade_step` accepts `interval="5m"`. Saved paper accounts still settle daily. Each step covers one
+**Five-minute A-share simulation.** Saved CNY accounts can use `interval="5m"` to match orders chronologically after the session closes. Strategy signals and NAV remain daily. With `action="simulate"`, each five-minute replay covers one
 completed session and matches bar by bar against its 48 continuous five-minute
 bars. The 09:30 label is the opening
 call-auction print, single-priced on 4 of 5 probed days, and is excluded by
@@ -130,7 +130,7 @@ calendar. Unavailable data/calendar and
 unverified split-like events fail visibly without committing a saved ledger;
 price/volume ratios never authorize multiplying a position. Cash dividends and
 automatic corporate-action reconciliation are not implemented. See the
-[paper-trading guide](../agent/src/tools/paper_trade/README.md) for CLI/API examples and model limits.
+[paper-trading guide](../agent/src/paper/README.md) for CLI/API examples and model limits.
 
 Daily-engine backtests report engine-specific unused settings in the run-card
 warnings. For example, crypto reads `maker_rate` and `taker_rate`, so supplying
@@ -203,6 +203,24 @@ incompatible with `position_adjustment="hold"`.
 ```bash
 vibe-trading alpha bench --zoo gtja191 --universe csi300 --period 2018-2025 --top 20
 ```
+
+For an optional cost replay, choose a single zoo and pass the starting capital
+in local currency and the annual borrow rate as a decimal.
+
+```bash
+vibe-trading alpha bench --zoo alpha101 --universe sp500 --period 2020-2025 --costs '{"capital":100000,"borrow_rate":0.03}'
+```
+
+The Web bench takes the rate as a percentage (3 for 3%). The REST bench and
+`alpha_bench` tool accept the same `costs` object as the CLI. The replay selects
+the highest-IR factor over the sample, targets 50% long the top fifth and 50%
+short the bottom fifth, and trades at the next close. It rebalances daily
+regardless of IC horizon. The default participation cap is 10% of trailing
+20-day average traded value. Partial fills carry forward. Gross and net
+returns use the same achieved weights. Net returns include slippage, linear
+impact and short borrow. The final positions are marked to market.
+`meta.cost_replay` reports assumptions and capped orders. This is an in-sample
+diagnostic even with `--strict`. It leaves the original ranking unchanged.
 
 Bench results also carry `meta.data_availability`, a field-level contract for
 the loaded inputs. It records the market adapter, venue, currency, calendar,
@@ -472,25 +490,25 @@ A verified measurement does not certify the surrounding argument.
 
 ```bash
 # Run your saved workflow after adding roles
-vibe-trading --swarm-run user/my_research '{"goal":"Compare the two investment theses"}'
+vibe-trading desk run user/my_research '{"goal":"Compare the two investment theses"}'
 
 # Bull/bear debate on a stock
-vibe-trading --swarm-run investment_committee '{"target":"TSLA","market":"US"}'
+vibe-trading desk run investment_committee '{"target":"TSLA","market":"US"}'
 
 # Quant strategy from screening to backtest
-vibe-trading --swarm-run quant_strategy_desk '{"universe": "S&P 500", "horizon": "3 months"}'
+vibe-trading desk run quant_strategy_desk '{"universe": "S&P 500", "horizon": "3 months"}'
 
 # Crypto desk: funding + liquidation + flow → risk manager
-vibe-trading --swarm-run crypto_trading_desk '{"asset": "ETH-USDT", "timeframe": "1w"}'
+vibe-trading desk run crypto_trading_desk '{"asset": "ETH-USDT", "timeframe": "1w"}'
 
 # Global macro portfolio allocation
-vibe-trading --swarm-run macro_rates_fx_desk '{"focus": "Fed pivot impact on EM bonds"}'
+vibe-trading desk run macro_rates_fx_desk '{"focus": "Fed pivot impact on EM bonds"}'
 
 # Resume a failed, cancelled or partial Desk run from its last verified steps.
-vibe-trading --swarm-retry <run_id> --swarm-resume
+vibe-trading desk retry <run_id> --resume
 ```
 
-Omit `--swarm-resume` for a fresh attempt. Both commands allocate a new run ID and
+Omit `--resume` for a fresh attempt. Both commands allocate a new run ID and
 a new budget. The source run keeps its original costs and files. Resume restores
 the saved plan and role bindings, verifies evidence and artifact hashes, and
 skips completed roles whose inputs are still current. A failed blind seat can
@@ -504,6 +522,14 @@ In the editor, select a role or the report step and open **Execution settings**.
 Set a model on the configured provider, an iteration limit, a timeout in seconds
 and a retry limit. Blank fields inherit the run defaults. Retries cover requests
 known to have failed before submission. All roles share the run budget.
+
+In a saved definition, `budget_override` accepts `tokens`, `requests` and
+`seconds`. A run must leave room for the report reserve. A research node
+shares its limits across attempts, consultations and debate seats within the run. Time starts
+at its first attempt. Pending requests count at their serialized upper bound
+until usage arrives. The report node caps the lead, including coordination.
+A designated author also keeps its own limits during delivery. The collect
+placeholder has no agent, so set its limits on the research nodes or the run.
 
 Use **Upstream files** on a dependent step to select files from a direct
 predecessor. Paths are workspace-relative. Require a receipt for calculated

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-
 from typing import Any, Optional
 
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
+from cli.commands.common import queue_prompt
 from cli.theme import get_console
 
 
@@ -17,17 +17,6 @@ def _resolve_console(console: Optional[Console] = None) -> Console:
     if console is not None:
         return console
     return get_console()
-
-
-def _coming_soon(command: str, *, hint: str) -> int:
-    """Render the placeholder panel for not-yet-wired commands."""
-    console = _resolve_console()
-    body = Text()
-    body.append(f"/{command} is not yet wired up to the interactive CLI.\n\n", style="dim")
-    body.append("Until then: ", style="dim")
-    body.append(hint, style="bold")
-    console.print(Panel(body, title=f"/{command}", border_style="dim", padding=(1, 2)))
-    return 0
 
 
 # /model
@@ -155,6 +144,7 @@ def cmd_compact(ctx: Any = None, *args: str) -> int:
         return 1
     try:
         import asyncio
+
         from cli.commands.common import run_with_session_service
         from cli.main import _session_store
 
@@ -171,7 +161,7 @@ def cmd_compact(ctx: Any = None, *args: str) -> int:
     return 0
 
 
-# /clear, /journal, /shadow, /swarm, /debug, /quit
+# /clear, /journal, /shadow, /desk, /debug, /quit
 
 
 def cmd_clear(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
@@ -191,8 +181,8 @@ def cmd_clear(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
         pass
     # Reuse startup stats so the redrawn banner shows the current counts.
     try:
-        from cli.intro import print_banner
         from cli.main import _collect_banner_stats
+        from cli.ui.banner import print_banner
 
         print_banner(console, **_collect_banner_stats())
     except Exception:  # noqa: BLE001
@@ -207,17 +197,6 @@ def cmd_clear(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
         except Exception:  # noqa: BLE001
             pass
     return 0
-
-
-def _queue_prompt(ctx: Any, prompt: str) -> bool:
-    """Stash ``prompt`` on ``ctx.pending_prompt`` for the loop to consume."""
-    if ctx is None or not hasattr(ctx, "pending_prompt"):
-        return False
-    try:
-        ctx.pending_prompt = prompt
-        return True
-    except Exception:  # noqa: BLE001 — never crash the slash dispatch
-        return False
 
 
 def cmd_journal(ctx: Any = None, *args: str) -> int:
@@ -244,7 +223,7 @@ def cmd_journal(ctx: Any = None, *args: str) -> int:
         return 0
 
     prompt = f"Analyze my trade journal at {path}"
-    if _queue_prompt(ctx, prompt):
+    if queue_prompt(ctx, prompt):
         console.print(Text(f"→ Running: {prompt}", style="dim"))
         return 0
     # Fallback when the context does not support queuing (legacy callers).
@@ -257,8 +236,8 @@ def cmd_shadow(ctx: Any = None, *args: str) -> int:
 
     Args:
         ctx: Optional interactive context accepting a pending prompt.
-        *args: Optional trade-journal path tokens. With no path, the prompt requests the latest
-            dashboard report.
+        *args: Optional trade-journal path tokens. With no path, the prompt requests a review of
+            existing strategies and shadow tracking.
 
     Returns:
         Zero after queuing or printing the prompt.
@@ -266,34 +245,34 @@ def cmd_shadow(ctx: Any = None, *args: str) -> int:
     console = _resolve_console()
     path = " ".join(args).strip()
     if path:
-        prompt = f"Train a shadow account from my trade journal at {path}"
+        prompt = f"Learn my personal strategy from the trade journal at {path}. Ask for missing inputs before import. Do not start shadow tracking."
     else:
-        prompt = "Open the shadow account dashboard and show the latest report"
+        prompt = "Review my saved personal strategies and existing shadow tracking results. Keep historical simulations separate from forward performance."
 
-    if _queue_prompt(ctx, prompt):
+    if queue_prompt(ctx, prompt):
         console.print(Text(f"→ Running: {prompt}", style="dim"))
         return 0
     console.print(Text(f'Type: "{prompt}"', style="bold"))
     return 0
 
 
-def cmd_swarm(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
-    """Dispatch to the canonical swarm slash command module.
+def cmd_desk(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
+    """Dispatch to the canonical Desk slash command module.
 
     Args:
         ctx: Unused interactive context.
-        *args: Swarm subcommand and arguments joined into a command line.
+        *args: Desk subcommand and arguments joined into a command line.
 
     Returns:
-        Swarm handler's exit status, or one if dispatch raises an exception.
+        Desk handler's exit status, or one if dispatch raises an exception.
     """
     try:
-        from cli.commands.swarm import dispatch
+        from cli.commands.desk_slash import dispatch
 
         return dispatch(" ".join(args))
     except Exception as exc:  # noqa: BLE001
         console = _resolve_console()
-        console.print(Text(f"/swarm failed: {exc}", style="bold red"))
+        console.print(Text(f"/desk failed: {exc}", style="bold red"))
         return 1
 
 
@@ -302,12 +281,15 @@ def cmd_debug(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
 
     Args:
         ctx: Interactive context holding the debug flag, if supported.
-        *args: Unused slash-command arguments.
+        *args: Extra arguments are rejected.
 
     Returns:
-        Zero after toggling or printing a configuration hint, or one if the toggle fails.
+        Zero after toggling or one for invalid arguments or a missing interactive context.
     """
     console = _resolve_console()
+    if args:
+        console.print(Text("Usage: /debug", style="bold red"))
+        return 1
     if ctx is not None and hasattr(ctx, "debug"):
         try:
             ctx.debug = not bool(getattr(ctx, "debug", False))
@@ -325,10 +307,8 @@ def cmd_debug(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
         except Exception as exc:  # noqa: BLE001
             console.print(Text(f"/debug toggle failed: {exc}", style="bold red"))
             return 1
-    return _coming_soon(
-        "debug",
-        hint="set `VIBE_TRADING_DEBUG=1` and restart for verbose logging.",
-    )
+    console.print(Text("/debug requires an interactive session.", style="bold red"))
+    return 1
 
 
 def cmd_quit(ctx: Any = None, *args: str) -> int:  # noqa: ARG001
@@ -352,7 +332,7 @@ _DISPATCH = {
     "clear": cmd_clear,
     "journal": cmd_journal,
     "shadow": cmd_shadow,
-    "swarm": cmd_swarm,
+    "desk": cmd_desk,
     "debug": cmd_debug,
     "quit": cmd_quit,
 }
@@ -384,7 +364,7 @@ __all__ = [
     "cmd_clear",
     "cmd_journal",
     "cmd_shadow",
-    "cmd_swarm",
+    "cmd_desk",
     "cmd_debug",
     "cmd_quit",
 ]
