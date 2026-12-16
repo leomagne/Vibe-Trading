@@ -53,6 +53,17 @@ class ScheduledResearchJobStore:
         path = path or _default_store_path()
         self.path = path.with_suffix(".db") if path.suffix == ".json" else path
 
+    def _has_store(self) -> bool:
+        """Only treat a missing database and missing legacy file as an empty store."""
+        # Path.exists() also suppresses permission and I/O errors on Python 3.14.
+        for path in (self.path, self.path.with_suffix(".json")):
+            try:
+                path.stat()
+            except FileNotFoundError:
+                continue
+            return True
+        return False
+
     @contextmanager
     def _connection(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -99,12 +110,13 @@ class ScheduledResearchJobStore:
         job._stored_row = raw
         return job
 
-    def update_current(self, job: ScheduledResearchJob, *, validate: bool = True) -> bool:
+    def update_current(self, job: ScheduledResearchJob, *, validate: bool = True, notification=None) -> bool:
         """Update a loaded job only if another writer has not changed it.
 
         Args:
             job: Mutable snapshot returned by get or load.
             validate: Validate authored schedules. Lifecycle writes skip this.
+            notification: Optional event committed with the winning row.
 
         Returns:
             False if the SQLite row was edited, replaced or deleted since the read.
@@ -118,6 +130,15 @@ class ScheduledResearchJobStore:
                 "UPDATE jobs SET row=? WHERE id=? AND row=?",
                 (raw, job.id, getattr(job, "_stored_row", None)),
             ).rowcount
+            if changed and notification:
+                from src.notifications.briefings import append
+                from src.notifications.contracts import JOURNAL
+
+                # executescript would implicitly commit the successful CAS.
+                for statement in JOURNAL.split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+                append(db, job, notification)
         if changed:
             job._stored_row = raw
         return bool(changed)
@@ -141,6 +162,8 @@ class ScheduledResearchJobStore:
         Raises:
             LegacyImportError: When the first SQLite import cannot read the old store.
         """
+        if not self._has_store():
+            return {}
         with self._connection() as db:
             return {key: self._decode(raw)
                     for key, raw in db.execute("SELECT id,row FROM jobs")}
@@ -207,6 +230,8 @@ class ScheduledResearchJobStore:
         Returns:
             The matching job or ``None``.
         """
+        if not self._has_store():
+            return None
         with self._connection() as db:
             row = db.execute("SELECT row FROM jobs WHERE id=?", (job_id,)).fetchone()
             return self._decode(row[0]) if row else None
