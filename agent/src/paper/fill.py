@@ -2,12 +2,11 @@
 
 from dataclasses import dataclass
 from datetime import timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
-import yaml
-
 from backtest.engines.china_a import _order_grid
+import yaml
 
 from .calendar import session
 from .fees import decimal
@@ -25,6 +24,7 @@ class Decision:
 
     price: Decimal | None = None
     reason: str | None = None
+    intraday_touch: bool = False
 
 
 def price_tick(instrument: Instrument) -> Decimal | None:
@@ -109,6 +109,8 @@ def decide(instrument: Instrument, side: str, phase: str, limit: Decimal | None,
     Returns:
         Executable price or failure reason. Missing required previous price is retryable.
     """
+    if not decimal(bar.volume).is_finite() or bar.volume <= 0:
+        return Decision(reason="suspended")
     price = _candidate(side, phase, limit, bar)
     if instrument.market == "cn_a":
         board = _board(instrument)
@@ -134,4 +136,4 @@ def decide(instrument: Instrument, side: str, phase: str, limit: Decimal | None,
                     return Decision(reason=reason)
     if price is None:
         return Decision(reason="limit_not_reached")
-    return Decision(price=price)
+    return Decision(price=price, intraday_touch=phase == "open" and price != bar.open)

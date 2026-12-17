@@ -110,6 +110,7 @@ def build_job_from_playbook(
     timezone: Any = _KEEP_TZ,
     variables: Optional[Dict[str, str]] = None,
     job_id: Optional[str] = None,
+    project_id: Optional[str] = None,
     delivery_target_ref: Optional[str] = None,
     delivery_format: Optional[str] = None,
     protect_pdf: bool = False,
@@ -123,6 +124,7 @@ def build_job_from_playbook(
             force UTC.
         variables: Placeholder overrides.
         job_id: Explicit authorable job ID, or None for a generated ID.
+        project_id: Optional project for each briefing and its note revisions.
         delivery_target_ref: Configured delivery destination reference.
         delivery_format: Email format, html or pdf. None keeps plain text.
         protect_pdf: Whether to encrypt a PDF email report. Requires a configured email PDF
@@ -173,18 +175,23 @@ def build_job_from_playbook(
 
             if not email_pdf_password_configured():
                 raise ValueError("PDF protection requested but no PDF password is configured")
-        return build_job(slug, **kwargs), None
+        from src.scheduled_research.service import check_review_project
+
+        check_review_project(project_id)
+        job = build_job(slug, **kwargs)
+        job.project_id = project_id
+        return job, None
     except (ValueError, OSError) as exc:
         # PlaybookError and PlaybookNotFoundError both subclass ValueError.
         return None, str(exc)
 
 
 def _persist(job: Any) -> Optional[str]:
-    """Upsert ``job`` into the shared store. Returns an error message or None."""
-    from src.scheduled_research.store import ScheduledResearchJobStore
+    """Insert ``job`` into the shared store. Returns an error message or None."""
+    from src.scheduled_research.store import default_store
 
     try:
-        ScheduledResearchJobStore().upsert(job)
+        default_store().create(job)
     except Exception as exc:  # noqa: BLE001 — surfaced as one line, never a traceback
         return f"{type(exc).__name__}: {exc}"
     return None
@@ -193,9 +200,9 @@ def _persist(job: Any) -> Optional[str]:
 def _scheduler_enabled() -> bool:
     """Return whether the background executor is switched on for this install."""
     try:
-        from src.config.accessor import get_env_config
+        from src.scheduled_research.executor import scheduler_enabled_from_env
 
-        return bool(get_env_config().agent_tuning.vibe_trading_enable_scheduler)
+        return scheduler_enabled_from_env()
     except Exception:  # noqa: BLE001 — a config problem must not break the print
         return False
 
@@ -299,6 +306,7 @@ def _job_summary(job: Any, slug: str) -> str:
         f"Scheduled [cyan]{slug}[/cyan] as [bold]{job.id}[/bold] — "
         f"{_describe_schedule(job.schedule, job.timezone)}, "
         f"first run {when.strftime('%Y-%m-%d %H:%M')}Z"
+        + (f" · Project {job.project_id}" if job.project_id else "")
     )
 
 
@@ -471,6 +479,7 @@ def add_subparser(subparsers: Any) -> argparse.ArgumentParser:
         metavar="KEY=VALUE",
         help="Set a declared template variable (repeatable)",
     )
+    p_create.add_argument("--project-id", help="Attach each run and save its briefing to this research project")
     p_create.add_argument("--id", dest="playbook_id", default=None, help="Explicit job id")
     p_create.add_argument("--delivery-target-ref", default=None, help="Configured delivery destination reference")
     p_create.add_argument("--delivery-format", choices=("html", "pdf"), default=None, help="Email format; omit for plain text")
@@ -550,6 +559,7 @@ def _cmd_create(args: argparse.Namespace) -> int:
         timezone=timezone,
         variables=variables,
         job_id=getattr(args, "playbook_id", None),
+        project_id=getattr(args, "project_id", None),
         delivery_target_ref=getattr(args, "delivery_target_ref", None),
         delivery_format=getattr(args, "delivery_format", None),
         protect_pdf=getattr(args, "protect_pdf", False),

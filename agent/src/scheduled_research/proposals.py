@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from src.config.paths import get_runtime_root
+from src.scheduled_research.store import DuplicateJobError, _job_revision, _authored_revision, _target_digest
 from src.scheduled_research.service import (
     build_job_from_draft,
+    check_review_project,
     default_store,
     public_job,
     scheduler_status,
@@ -100,11 +102,16 @@ def _ensure_not_system_job(job_id: object, source_type: object, operation: str) 
         )
 
 
+def _check_target(payload, job):
+    if not job or payload.get("target_digest") != _target_digest(job):
+        raise ProposalError("Scheduled task changed. Review the current task and request a new proposal.")
+
+
 def propose_create(
     draft: Mapping[str, Any], *, session_id: str | None = None
 ) -> dict[str, Any]:
     job = build_job_from_draft(draft, session_id=session_id)
-    _ensure_not_system_job(job.id, job.source_type, "created or replaced")
+    _ensure_not_system_job(job.id, job.source_type, "created")
     now = int(time.time() * 1000)
     payload = {
         "proposal_id": f"srp_{uuid.uuid4().hex}",
@@ -114,6 +121,7 @@ def propose_create(
         "created_at": now,
         "expires_at": now + _TTL_MS,
         "job": public_job(job),
+        "target_digest": _target_digest(job),
         "internal_job": job.to_dict(),
     }
     _write(_path(payload["proposal_id"]), payload)
@@ -134,7 +142,9 @@ def propose_cancel(job_id: str, *, session_id: str | None = None) -> dict[str, A
         "created_at": now,
         "expires_at": now + _TTL_MS,
         "job_id": job_id,
+        "job_revision": _job_revision(job),
         "job": public_job(job),
+        "target_digest": _target_digest(job),
     }
     _write(_path(payload["proposal_id"]), payload)
     return public_proposal(payload)
@@ -154,24 +164,30 @@ def propose_control(job_id: str, operation: str, *, session_id: str | None = Non
     Raises:
         ProposalError: Unknown target or operation.
     """
-    from src.scheduling.automation import snapshot
+    from src.scheduling.automation import _task_revision, snapshot
 
     if operation not in ("pause", "resume", "check"):
         raise ProposalError("unsupported operation")
+    target = None
     if job_id.startswith(("paper:", "thesis:")):
         items = snapshot(job_id)["tasks"]
         if not items:
             raise ProposalError("unknown automation")
+        revision = _task_revision(items[0])
         job = {"id": job_id, "title": items[0]["label"] + " · " + job_id}
     else:
         target = default_store().get(job_id)
         if not target or operation == "check":
             raise ProposalError("unknown or unsupported research operation")
         _ensure_not_system_job(job_id, target.source_type, operation)
+        revision = _authored_revision(target)
         job = public_job(target)
     now = int(time.time() * 1000)
     payload = dict(proposal_id=f"srp_{uuid.uuid4().hex}", operation=operation, status="pending",
-                   session_id=session_id, created_at=now, expires_at=now + _TTL_MS, job_id=job_id, job=job)
+                   session_id=session_id, created_at=now, expires_at=now + _TTL_MS, job_id=job_id, job=job,
+                   job_revision=revision)
+    if target is not None:
+        payload["target_digest"] = _target_digest(target)
     _write(_path(payload["proposal_id"]), payload)
     return public_proposal(payload)
 
@@ -231,24 +247,42 @@ def commit_proposal(proposal_id: str) -> dict[str, Any]:
             # live under <runtime root>/scheduled_research/proposals/ and can
             # be hand-written or edited between propose and commit, and the
             # row on disk may have become a system job in between.
-            _ensure_not_system_job(job.id, job.source_type, "created or replaced")
+            _ensure_not_system_job(job.id, job.source_type, "created")
             existing = store.get(job.id)
             if existing is not None:
                 _ensure_not_system_job(
-                    existing.id, existing.source_type, "created or replaced"
+                    existing.id, existing.source_type, "created"
                 )
             if job.protect_pdf:
                 from src.scheduled_research.service import email_pdf_password_configured
 
                 if not email_pdf_password_configured():
                     raise ProposalError("PDF protection requested but no PDF password is configured")
-            store.upsert(job)
+            _check_target(payload, job)
+            try:
+                check_review_project(job.project_id)
+            except ValueError as exc:
+                raise ProposalError(str(exc)) from exc
+            try:
+                store.create(job)
+            except DuplicateJobError as exc:
+                raise ProposalError(str(exc)) from exc
             payload["committed_job_id"] = job.id
         elif payload["operation"] in ("pause", "resume", "check"):
-            from src.scheduling.automation import control
+            from src.scheduling.automation import change_research, control
             key = payload["job_id"]
             try:
-                control(key, payload["operation"])
+                revision = payload.get("job_revision")
+                if not revision:
+                    raise ProposalError("Missing task version. Request a new proposal.")
+                if key.startswith(("paper:", "thesis:")):
+                    control(key, payload["operation"], expected_revision=revision)
+                else:
+                    target = store.get(key)
+                    _check_target(payload, target)
+                    if revision != _authored_revision(target):
+                        raise ProposalError("Task changed. Request a new proposal.")
+                    change_research(store, key, payload["operation"], expected_revision=_job_revision(target))
             except ValueError as exc:
                 raise ProposalError(str(exc)) from exc
             payload["committed_job_id"] = key
@@ -257,8 +291,13 @@ def commit_proposal(proposal_id: str) -> dict[str, Any]:
             if target is not None:
                 _ensure_not_system_job(target.id, target.source_type, "cancelled")
             _ensure_not_system_job(payload["job_id"], None, "cancelled")
-            if not store.delete(payload["job_id"]):
+            if target is None:
                 raise ProposalError("scheduled research job no longer exists")
+            _check_target(payload, target)
+            if payload.get("job_revision") != _job_revision(target) or not store.delete(
+                target.id, expected=target
+            ):
+                raise ProposalError("Task changed. Request a new proposal.")
             payload["committed_job_id"] = payload["job_id"]
         else:
             raise ProposalError("unsupported proposal operation")
