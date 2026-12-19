@@ -74,25 +74,21 @@
 </p>
 
 ## 📰 Berita
-- **2026-12-18** 📈 **Alpha Zoo V2 dan Backtest V2 — dari skor faktor hingga rincian eksekusi**
-  - **[Alpha Zoo V2](guides/research-lab.md#from-alpha-zoo-to-a-saved-cash-portfolio)** — Pilih dua faktor dan klik **Buat strategi**. Misalnya, beri peringkat enam saham AS tiap minggu dan pegang dua saham teratas. Telusuri skor, target posisi, dan simulasi eksekusi tiap saham di hasil backtest.
-  - **[Backtest V2](guides/research-lab.md#use-the-paper-ledger-for-a-python-stock-strategy)** — Backtest tunai harian memakai sinyal penutupan pada pembukaan sesi berikutnya. Batasi tiap pesanan hingga 5% dari rata-rata volume 20 sesi terakhir, lalu periksa persentase yang tereksekusi, biaya, dan slippage. Paper memakai tarif yang sama.
-  - **[Research Lab](guides/research-lab.md#train-select-freeze-test)** — Periksa imbal hasil di luar sampel lewat validasi walk-forward, lalu buka akun Paper baru dengan strategi yang disimpan.
-  - **[Simulasi per menit](guides/research-lab.md#us-and-hong-kong-minute-replays-with-shared-usd-funding)** — Gunakan satu saldo USD untuk saham AS dan Hong Kong. [Cocokkan setiap eksekusi](guides/research-lab.md#compare-a-redacted-broker-statement) dengan laporan broker yang telah dianonimkan berdasarkan kuantitas, harga, dan biaya.
-  - **QuantLib** — Alat indikator teknis dan contoh strategi kini memakai fungsi yang sama untuk menghitung RSI dan Bollinger Bands.
+- **2026-12-19** 🚀 **[v0.1.21](https://github.com/HKUDS/Vibe-Trading/releases/tag/v0.1.21) — Mesin riset dan perdagangan dibangun ulang.** `pip install -U vibe-trading-ai==0.1.21`
+  - [Masa penataan selesai. Kami kembali menerima PR eksternal.](CONTRIBUTING.md)
+  - **Tinjauan akun simulasi dan koreksi eksekusi IBKR** — Bandingkan dua [tinjauan proyek](guides/research.md#check-paper-evidence-and-performance) untuk melihat jumlah sesi perdagangan yang dikonfirmasi di antara keduanya. Perubahan riwayat ditandai dan setiap versi menyimpan bukti aslinya. Saat Anda memeriksa [IBKR](guides/portfolio-and-brokers.md#trading-connectors-fastest-path) dengan `--include-executions`, pesanan yang terpenuhi dalam tiga tahap memiliki tiga ID. Koreksi menampilkan revisi terbaru beserta ID yang digantikan. Dua konfirmasi bersamaan untuk usulan perdagangan riil yang sama hanya mengaktifkan satu mandat.
 
-- **2026-12-17** 📊 **Peringatan perubahan bobot portofolio, uji slippage, dan pemeriksaan data broker**
-  - **[Portofolio](guides/portfolio-and-brokers.md#research-a-change-in-portfolio-weight)** — Atur peringatan untuk perubahan bobot AAPL sebesar tiga poin persentase. Saat bobot naik dari 10% menjadi 13% antara dua catatan portofolio, periksa perubahannya di kotak masuk riset dan [bandingkan akun](guides/portfolio-and-brokers.md#compare-independently-funded-accounts).
-  - **[Research Lab](guides/research-lab.md#reusable-inputs-and-execution-costs)** — Ulangi backtest dengan harga yang sama dan tambahan slippage 5 basis poin. Bandingkan imbal hasil bersih dan penurunan maksimum, lalu tautkan laporan ke proyek.
-  - **[Pemeriksaan broker](guides/portfolio-and-brokers.md#inspect-a-broker-profile)** — Jalankan `vibe-trading connector list --evidence` untuk melihat permintaan data pasar yang berhasil di tiap profil. Pemeriksaan ini tidak memberi izin untuk mengirim pesanan.
+- **2026-12-18** 📈 **Alpha Zoo V2 dan Backtest V2, dari peringkat hingga eksekusi** — Pilih dua faktor di [Alpha Zoo](guides/research-lab.md#from-alpha-zoo-to-a-saved-cash-portfolio) untuk menentukan peringkat enam saham AS setiap minggu dan miliki dua saham teratas. [Simulasi harian](guides/research-lab.md#use-the-paper-ledger-for-a-python-stock-strategy) memakai sinyal penutupan untuk mengirim pesanan pada pembukaan berikutnya. Batasi tiap pesanan hingga 5% dari rata-rata volume harian selama 20 sesi terakhir, lalu bandingkan target posisi dengan hasil eksekusi, biaya dan slippage. Periksa imbal hasil di luar sampel di [Research Lab](guides/research-lab.md#train-select-freeze-test) sebelum membuka akun simulasi dengan strategi yang sama.
+
+- **2026-12-17** 📊 **Peringatan bobot portofolio dan uji slippage** — Atur [peringatan tiga poin persentase](guides/portfolio-and-brokers.md#research-a-change-in-portfolio-weight) untuk AAPL. Jika bobotnya naik dari 10% ke 13%, buka pemberitahuan di kotak masuk riset dan [bandingkan akun](guides/portfolio-and-brokers.md#compare-independently-funded-accounts). Di [Research Lab](guides/research-lab.md#reusable-inputs-and-execution-costs), gunakan harga yang sama dan tambah slippage lima basis poin untuk membandingkan imbal hasil bersih dan penurunan maksimum. Jalankan `vibe-trading connector list --evidence` untuk [memeriksa data yang berhasil diambil dari tiap broker](guides/portfolio-and-brokers.md#inspect-a-broker-profile) tanpa memberi izin transaksi.
+
+<details>
+<summary>Berita sebelumnya</summary>
 
 - **2026-12-16** 🔔 **Terima hasil setelah menutup peramban dan ekspor versi laporan yang sudah ditinjau**
   - **[Notifikasi](guides/cli-and-api.md#task-notifications)** — Selama server aktif, terima hasil dan peringatan kegagalan melalui Telegram, Discord, atau email. Buka kembali tugas asal dari notifikasi.
   - **[Laporan](guides/cli-and-api.md#reports-and-exports)** — Filter berdasarkan simbol dan tanggal untuk mengekspor versi CSV backtest atau PDF Agent yang dipilih. Posisi, riwayat nilai, dan laporan disimpan terpisah per akun. Periksa dan pulihkan rekaman lama dengan `vibe-trading portfolio recover`.
   - **[Panduan penyiapan](guides/cli-and-api.md#web-ui-settings)** — Pilih model lebih dahulu, lalu atur sumber data, broker, dan notifikasi sesuai kebutuhan.
-
-<details>
-<summary>Berita sebelumnya</summary>
 
 - **2026-12-15** 🔄 **Lanjutkan percakapan saat backtest berjalan dan picu riset saat terjadi penurunan**
   - **[Obrolan web dan `vibe-trading duplex`](guides/cli-and-api.md#keep-chatting-during-a-task)** — Backtest dan permintaan data yang didukung beralih ke latar belakang setelah lima detik atau lebih cepat jika ada pesan baru. Pantau di [kotak masuk tugas](guides/cli-and-api.md#research-task-inbox). [Server yang selalu aktif](guides/cli-and-api.md#run-on-a-server-while-the-client-is-offline) tetap bekerja saat koneksi terputus.
@@ -482,11 +478,24 @@ Vibe-Trading adalah bagian dari ekosistem agent **[HKUDS](https://github.com/HKU
 
 ## 🗺 Peta jalan
 
-| Bidang | Sudah tersedia | Berikutnya |
-|---|---|---|
-| Trading simulasi | Akun harian menyimpan kas, transaksi, dan nilai aset bersih lintas sesi. Simulasi terpisah memutar ulang sesi saham A per lima menit. | Pencocokan opsional berdasarkan porsi volume ([#2128](https://github.com/HKUDS/Vibe-Trading/pull/2128), draf). |
-| Riset | Kartu eksekusi merekam metrik dan bukti backtest. Proyek riset menyimpan ide, catatan berversi (termasuk fakta keuangan terstruktur), dan hasil eksekusi yang mendasarinya lintas sesi. | Bukti per rezim dari tahap holdout, bayangan, dan live; saat ini hanya bukti backtest yang dihitung. |
-| Lab opsi | Profil laba rugi multikaki, Greeks, dan skenario spot × IV. | Grid permukaan volatilitas interaktif di `/options`. |
+### Semester pertama 2027 · Draf
+
+**Dari agen keuangan ke ruang kerja investasi**　Individu dan tim dapat memantau pasar, melakukan riset, melacak posisi dan bertransaksi di satu tempat.
+
+Kotak berwarna menunjukkan bulan prioritas. Target dapat berubah.
+
+| Bidang | Jan | Feb | Mar | Apr | Mei | Jun |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Ruang kerja keuangan**<br>Atur panel harga, posisi dan riset. Pilih grafik agar agen menganalisisnya sesuai konteks. | 🟧 | 🟧 | 🟧 |  |  |  |
+| **Agen pribadi**<br>Ingat preferensi dan keputusan investasi, pantau posisi dan tandai keputusan yang perlu ditinjau saat terjadi peristiwa penting. |  | 🟧 | 🟧 | 🟧 |  |  |
+| **Aplikasi terhubung**<br>Mulai riset di komputer dan baca hasilnya di ponsel. Buka notifikasi untuk melanjutkan pertanyaan dalam tugas yang sama. |  |  | 🟧 | 🟧 | 🟧 | 🟧 |
+| **Kolaborasi tim**<br>Sunting riset bersama, beri catatan pada bukti dan lacak versi. Bagikan hasil dengan akun dan izin transaksi yang terpisah. |  |  |  | 🟧 | 🟧 | 🟧 |
+| **Data keuangan terbuka**<br>Periksa silang harga gratis dan laporan keuangan publik. Targetnya adalah akurasi dan kecepatan layanan berbayar dengan kebutuhan berlangganan seminimal mungkin. | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
+| **Suara waktu nyata**<br>Buka grafik, periksa posisi atau buat pesanan dengan suara. Sela atau koreksi kapan saja. Agen meminta klarifikasi jika perlu dan hanya menjalankan transaksi riil sesuai izin dan batas risiko. | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
+
+- **Akhir Februari · Pratinjau ruang kerja**　Atur tata letak, buka grafik dengan suara dan tanyakan harga yang dipilih.
+- **Akhir April · Agen pribadi lintas perangkat**　Pantau daftar saham dan lanjutkan pertanyaan dari notifikasi ponsel.
+- **Akhir Juni · Pratinjau kolaborasi tim**　Tinjau laporan bersama dan kelola akun serta izin transaksi masing-masing.
 
 ## Sitasi
 
@@ -506,13 +515,42 @@ Jika Anda menggunakan Vibe-Trading dalam riset, harap kutip laporan teknis ini.
 
 ## Cara berkontribusi
 
-Pilih [isu untuk kontributor baru](https://github.com/HKUDS/Vibe-Trading/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) atau buka isu untuk membahas perubahan besar. [Panduan kontribusi](CONTRIBUTING.md) mencakup penyiapan lokal dan pemeriksaan sebelum membuka PR.
+**Masa penataan selesai. Kami kembali menerima PR eksternal.** Terima kasih kepada semua yang melaporkan dan memperbaiki bug.
+
+**Perbaikan bug menjadi prioritas.** Kirim PR langsung tanpa persetujuan awal. Fokus pada satu masalah, sertakan langkah reproduksi dan uji regresi. Issue yang dapat direproduksi juga membantu meski belum ada solusi.
+
+Kami juga menerima perbaikan sumber data yang ada, kompatibilitas dan kinerja. Bandingkan kinerja sebelum dan sesudah dalam kondisi yang sama.
+
+**Fitur baru hanya diterima dalam enam bidang peta jalan di atas.** Buka issue berisi kasus penggunaan dan cakupan. Tunggu hingga @warren618 menyetujui arah dan memberi label `accepted` sebelum mulai. Aturan ini juga berlaku untuk pasar, broker, faktor dan sumber data baru.
+
+[Panduan kontribusi](CONTRIBUTING.md) · [Laporkan masalah](https://github.com/HKUDS/Vibe-Trading/issues/new/choose)
 
 ## Kontributor
 
 Terima kasih kepada semua orang yang telah berkontribusi pada Vibe-Trading!
 
-### v0.1.20 · Kontributor
+### v0.1.21 · Kontributor
+
+Terima kasih atas laporan, langkah reproduksi dan perbaikannya.
+
+- [@warren618](https://github.com/warren618) — [v0.1.21](https://github.com/HKUDS/Vibe-Trading/compare/v0.1.20...v0.1.21)
+- [@xxxGameLifexxx](https://github.com/xxxGameLifexxx) — ([#2529](https://github.com/HKUDS/Vibe-Trading/issues/2529), [#2539](https://github.com/HKUDS/Vibe-Trading/issues/2539), [#2551](https://github.com/HKUDS/Vibe-Trading/issues/2551), [#2560](https://github.com/HKUDS/Vibe-Trading/issues/2560))
+- [@he-yufeng](https://github.com/he-yufeng) — ([#2447](https://github.com/HKUDS/Vibe-Trading/issues/2447), [#2520](https://github.com/HKUDS/Vibe-Trading/issues/2520), [#2523](https://github.com/HKUDS/Vibe-Trading/issues/2523), [#2564](https://github.com/HKUDS/Vibe-Trading/issues/2564))
+- [@Shizoqua](https://github.com/Shizoqua) — ([#2489](https://github.com/HKUDS/Vibe-Trading/issues/2489), [#2491](https://github.com/HKUDS/Vibe-Trading/issues/2491), [#2493](https://github.com/HKUDS/Vibe-Trading/issues/2493))
+- [@zhiwuyazhe-fjr](https://github.com/zhiwuyazhe-fjr) — ([#2465](https://github.com/HKUDS/Vibe-Trading/issues/2465), [#2484](https://github.com/HKUDS/Vibe-Trading/issues/2484), [#2485](https://github.com/HKUDS/Vibe-Trading/issues/2485), [#2488](https://github.com/HKUDS/Vibe-Trading/issues/2488))
+- [@chaitanya0305](https://github.com/chaitanya0305) — ([#2514](https://github.com/HKUDS/Vibe-Trading/issues/2514), [#2515](https://github.com/HKUDS/Vibe-Trading/issues/2515), [#2516](https://github.com/HKUDS/Vibe-Trading/issues/2516))
+- [@alexwan02](https://github.com/alexwan02) — ([#2427](https://github.com/HKUDS/Vibe-Trading/issues/2427), [#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428), [#2471](https://github.com/HKUDS/Vibe-Trading/issues/2471))
+- [@kevi726n-del](https://github.com/kevi726n-del) — ([#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428))
+- [@78k4srcz95-bit](https://github.com/78k4srcz95-bit) — ([#2512](https://github.com/HKUDS/Vibe-Trading/issues/2512))
+- [@JimmyJiang086](https://github.com/JimmyJiang086) — ([#2178](https://github.com/HKUDS/Vibe-Trading/issues/2178))
+- [@BC8](https://github.com/BC8) — ([#2472](https://github.com/HKUDS/Vibe-Trading/issues/2472))
+- [@anh-nguyenn](https://github.com/anh-nguyenn) — ([#2502](https://github.com/HKUDS/Vibe-Trading/issues/2502))
+- [@huiihao](https://github.com/huiihao) — ([#2495](https://github.com/HKUDS/Vibe-Trading/issues/2495))
+- [@RubberDuck-OpenSourceTeam](https://github.com/RubberDuck-OpenSourceTeam) — ([#2483](https://github.com/HKUDS/Vibe-Trading/issues/2483))
+- [@ulf63](https://github.com/ulf63) — ([#2564](https://github.com/HKUDS/Vibe-Trading/issues/2564))
+
+<details>
+<summary>v0.1.20 · Kontributor</summary>
 
 - @he-yufeng — 49 PRs: Research Lab cost and walk-forward studies on a finished backtest's sealed inputs, with warm-up bars kept out of scoring, saved benchmark prices, full-precision replays, out-of-sample and per-fold CSV exports, batch replay status and recovered worker reports (#2260/#2298/#2335/#2342/#2365/#2371/#2374/#2377), frozen studies that replay their saved fundamentals and events (#2296), research revision comparison and export (#2168/#2170/#2189), an Options Lab implied-volatility grid with slice diagnostics (#2172/#2186/#2209) and strategies compared on one grid with exports (#2199/#2201/#2242/#2318/#2319/#2349/#2434), Risk X-Ray drawdown periods, per-holding volatility contributions and correctly dated drawdowns (#2207/#2204/#2415/#2429), return-distribution shape metrics (#2264), `paper_trade_reconcile` and replayed paper cancellation schedules (#2197/#2210), one provider catalog for Agent, CLI, Web, Swarm and Desktop (#2236), Claude CLI verbose JSON results (#2324), chat models that close their own async connections (#2255), the newest read result kept through compaction (#2452), Swarm layer deadlines and run-index cleanup (#2285/#2279), Tencent and Eastmoney series, US multi-class symbol search and `--session-chat` resume (#2268/#2266/#2270/#2249), backtest fixes for crypto funding settlements, signed-price benchmarks, filtered-out symbols, `allow_nonpositive_prices` at load time, Strategy Comparison drawdown ranking and an early `btc-usdt` refusal (#2322/#2292/#2301/#2294/#2280/#2258/#2314), factor attribution's first-bar benchmark return and time-ordered combination weights (#2432/#2418), and strategy-store updates read inside their write transaction (#2278)
 - @Shizoqua — 18 PRs: reads that run again after a write, with memory saves leaving cached reads alone (#2411/#2310), the final-answer retry for an empty last reply (#2423), compaction on Gemini's context-overflow error (#2360), cross-process `--swarm-cancel` (#2308), memory saves that can be retried, relevant auto-recalls counted as used and non-Latin memory search (#2413/#2409/#2424), truthful stop reports, full session message counts and partly failed PDF OCR flagged `degraded` (#2284/#2326/#2231), `weights_source` for weight mappings (#2368), sentiment words next to typographic quotes and dashes (#2362), and Feishu, Mochat, Napcat and same-named-attachment channel fixes (#2251/#2283/#2230/#2250/#2307)
@@ -548,6 +586,8 @@ Terima kasih kepada semua orang yang telah berkontribusi pada Vibe-Trading!
 - @anh-nguyenn — Sharpe and information ratio reported as 0.0 for a run with no return dispersion (#2288)
 - @Staniell — the MT5 backtest loader using the configured `symbol_suffix` (#2387)
 - @hnq-ai — wiki articles declaring the URL Cloudflare Pages serves (#2256)
+
+</details>
 
 <details>
 <summary>Kontributor v0.1.19</summary>

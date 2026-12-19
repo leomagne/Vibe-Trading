@@ -74,25 +74,21 @@
 </p>
 
 ## 📰 Noticias
-- **2026-12-18** 📈 **Alpha Zoo V2 y Backtest V2 — de la puntuación de los factores a cada ejecución**
-  - **[Alpha Zoo V2](guides/research-lab.md#from-alpha-zoo-to-a-saved-cash-portfolio)** — Elige dos factores y pulsa **Crear estrategia**. Por ejemplo, puntúa seis acciones de EE. UU. cada semana y conserva las dos mejor clasificadas. Consulta la puntuación, la posición objetivo y las ejecuciones simuladas de cada acción.
-  - **[Backtest V2](guides/research-lab.md#use-the-paper-ledger-for-a-python-stock-strategy)** — En el backtest diario al contado, las señales del cierre se ejecutan en la siguiente apertura. Limita cada orden al 5 % del volumen medio de las últimas 20 sesiones y revisa el porcentaje ejecutado, las comisiones y el deslizamiento. Paper aplica las mismas tarifas.
-  - **[Research Lab](guides/research-lab.md#train-select-freeze-test)** — Examina los rendimientos fuera de muestra con la validación walk-forward y abre una nueva cuenta Paper con la estrategia guardada.
-  - **[Simulación por minutos](guides/research-lab.md#us-and-hong-kong-minute-replays-with-shared-usd-funding)** — Simula operaciones en EE. UU. y Hong Kong con un saldo común en dólares estadounidenses. [Coteja cada ejecución](guides/research-lab.md#compare-a-redacted-broker-statement) con un extracto anonimizado del bróker por cantidad, precio y comisión.
-  - **QuantLib** — La herramienta de indicadores técnicos y la estrategia de ejemplo usan las mismas funciones para calcular el RSI y las bandas de Bollinger.
+- **2026-12-19** 🚀 **[v0.1.21](https://github.com/HKUDS/Vibe-Trading/releases/tag/v0.1.21) — Renovamos el motor de investigación y negociación.** `pip install -U vibe-trading-ai==0.1.21`
+  - [La limpieza ha terminado. Volvemos a aceptar PR externos.](CONTRIBUTING.md)
+  - **Revisiones de la cuenta simulada y correcciones de IBKR** — Compara dos [revisiones del proyecto](guides/research.md#check-paper-evidence-and-performance) para ver cuántas sesiones se confirmaron entre ambas. Si cambió el historial, verás las diferencias y cada versión conservará sus datos originales. Al consultar [IBKR](guides/portfolio-and-brokers.md#trading-connectors-fastest-path) con `--include-executions`, una orden ejecutada en tres partes muestra tres identificadores. Cada corrección indica la última versión y los identificadores anteriores. Dos confirmaciones simultáneas de la misma propuesta de negociación real solo activan un mandato.
 
-- **2026-12-17** 📊 **Alertas de peso en cartera, pruebas de deslizamiento y verificación de datos del bróker**
-  - **[Cartera](guides/portfolio-and-brokers.md#research-a-change-in-portfolio-weight)** — Configura una alerta de tres puntos porcentuales para AAPL. Si su peso pasa del 10 % al 13 % entre dos instantáneas, revisa el cambio en la bandeja de investigación y [compara las cuentas](guides/portfolio-and-brokers.md#compare-independently-funded-accounts).
-  - **[Research Lab](guides/research-lab.md#reusable-inputs-and-execution-costs)** — Repite el backtest con los mismos precios y cinco puntos básicos más de deslizamiento. Compara la rentabilidad neta y la caída máxima y vincula el informe al proyecto.
-  - **[Comprobaciones del bróker](guides/portfolio-and-brokers.md#inspect-a-broker-profile)** — Con `vibe-trading connector list --evidence` puedes consultar qué solicitudes de datos de mercado funcionaron en cada perfil. Estas comprobaciones no conceden permiso para enviar órdenes.
+- **2026-12-18** 📈 **Alpha Zoo V2 y Backtest V2, de la clasificación a la ejecución** — Elige dos factores en [Alpha Zoo](guides/research-lab.md#from-alpha-zoo-to-a-saved-cash-portfolio), puntúa seis acciones estadounidenses cada semana y conserva las dos mejores. La [simulación diaria](guides/research-lab.md#use-the-paper-ledger-for-a-python-stock-strategy) usa las señales del cierre para enviar órdenes en la apertura siguiente. Limita cada orden al 5% del volumen medio diario de las últimas 20 sesiones y compara las posiciones objetivo con las ejecuciones, comisiones y deslizamiento. Comprueba el rendimiento fuera de muestra en [Research Lab](guides/research-lab.md#train-select-freeze-test) antes de abrir una cuenta simulada con la misma estrategia.
+
+- **2026-12-17** 📊 **Alertas de peso en cartera y pruebas de deslizamiento** — Configura una [alerta de tres puntos porcentuales](guides/portfolio-and-brokers.md#research-a-change-in-portfolio-weight) para AAPL. Si su peso pasa del 10% al 13%, abre la alerta en la bandeja de investigación y [compara las cuentas](guides/portfolio-and-brokers.md#compare-independently-funded-accounts). Repite la prueba en [Research Lab](guides/research-lab.md#reusable-inputs-and-execution-costs) con los mismos precios y cinco puntos básicos más de deslizamiento para comparar el rendimiento neto y la caída máxima. Con `vibe-trading connector list --evidence` puedes [consultar qué datos devolvió cada bróker](guides/portfolio-and-brokers.md#inspect-a-broker-profile) sin conceder permisos para operar.
+
+<details>
+<summary>Noticias anteriores</summary>
 
 - **2026-12-16** 🔔 **Recibe resultados tras cerrar el navegador y exporta la versión del informe que revisaste**
   - **[Notificaciones](guides/cli-and-api.md#task-notifications)** — Con el servidor en marcha, recibe resultados y avisos de fallos por Telegram, Discord o correo y vuelve a la tarea desde el aviso.
   - **[Informes](guides/cli-and-api.md#reports-and-exports)** — Filtra por símbolo y fecha para exportar el CSV del backtest o el PDF del Agent que elijas. Las posiciones, el historial de valor y los informes se separan por cuenta. Verifica y recupera instantáneas antiguas con `vibe-trading portfolio recover`.
   - **[Configuración guiada](guides/cli-and-api.md#web-ui-settings)** — Elige primero el modelo y configura las fuentes de datos, los brókeres y las notificaciones que necesites.
-
-<details>
-<summary>Noticias anteriores</summary>
 
 - **2026-12-15** 🔄 **Sigue conversando durante un backtest e inicia una investigación ante una caída**
   - **[Chat web y `vibe-trading duplex`](guides/cli-and-api.md#keep-chatting-during-a-task)** — Las consultas de datos y los backtests compatibles pasan a segundo plano tras cinco segundos o antes si envías otro mensaje. Consulta el progreso en la [bandeja de tareas](guides/cli-and-api.md#research-task-inbox). Un [servidor siempre activo](guides/cli-and-api.md#run-on-a-server-while-the-client-is-offline) sigue trabajando cuando te desconectas.
@@ -482,11 +478,24 @@ Vibe-Trading forma parte del ecosistema de agentes de **[HKUDS](https://github.c
 
 ## 🗺 Hoja de ruta
 
-| Área | Disponible | Próximo |
-|---|---|---|
-| Simulación | Las cuentas diarias conservan efectivo, ejecuciones y valor liquidativo entre sesiones. Una simulación aparte reproduce una sesión de acciones A en pasos de cinco minutos. | Ejecución opcional limitada por la cuota del volumen negociado ([#2128](https://github.com/HKUDS/Vibe-Trading/pull/2128), borrador). |
-| Investigación | Las fichas guardan métricas y evidencia del backtest. Los proyectos de investigación conservan entre sesiones ideas, notas versionadas (incluidos datos financieros estructurados) y las ejecuciones en que se basan. | Evidencia por régimen de las etapas de muestra reservada, sombra y real; hoy solo se calcula evidencia de backtest. |
-| Opciones | Pagos multipata, griegas y escenarios de precio al contado × IV. | Cuadrícula interactiva de volatilidad implícita en `/options`. |
+### Primer semestre de 2027 · Borrador
+
+**De agente financiero a espacio de inversión**　Personas y equipos podrán consultar cotizaciones, investigar, seguir posiciones y operar en un mismo lugar.
+
+Los cuadros de color indican los meses prioritarios. Los objetivos pueden cambiar.
+
+| Área | Ene | Feb | Mar | Abr | May | Jun |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Espacio de trabajo**<br>Organiza paneles de cotizaciones, posiciones y análisis. Selecciona un gráfico para que el agente lo tenga en cuenta. | 🟧 | 🟧 | 🟧 |  |  |  |
+| **Agente personal**<br>Recuerda tus preferencias y decisiones, sigue tus posiciones y señala qué conviene revisar tras un evento importante. |  | 🟧 | 🟧 | 🟧 |  |  |
+| **Aplicaciones conectadas**<br>Empieza a investigar en el ordenador y consulta los resultados en el móvil. Vuelve a la misma tarea desde una notificación para seguir preguntando. |  |  | 🟧 | 🟧 | 🟧 | 🟧 |
+| **Trabajo en equipo**<br>Edita estudios en grupo, anota evidencias y sigue las versiones. Comparte resultados con cuentas y permisos de negociación separados. |  |  |  | 🟧 | 🟧 | 🟧 |
+| **Datos financieros abiertos**<br>Contrasta cotizaciones gratuitas e informes públicos. Buscamos la precisión y rapidez de los servicios de pago sin exigir suscripciones siempre que sea posible. | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
+| **Voz en tiempo real**<br>Abre gráficos, consulta posiciones y envía órdenes por voz. Puedes interrumpir o corregir la petición. El agente aclara dudas y solo opera en real dentro de los permisos y límites de riesgo. | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
+
+- **Finales de febrero · Vista previa del espacio**　Personaliza los paneles, abre un gráfico por voz y pregunta por las cotizaciones seleccionadas.
+- **Finales de abril · Agente personal en varios dispositivos**　Sigue tu lista de valores y haz preguntas desde una alerta móvil.
+- **Finales de junio · Vista previa del modo equipo**　Revisad un informe juntos mientras cada persona gestiona sus cuentas y permisos.
 
 ## Cita
 
@@ -506,13 +515,42 @@ Si usas Vibe-Trading en tu investigación, cita el informe técnico.
 
 ## Cómo contribuir
 
-Elige una [incidencia para empezar](https://github.com/HKUDS/Vibe-Trading/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) o abre una para discutir cambios mayores. La [guía de contribución](CONTRIBUTING.md) cubre el entorno y las comprobaciones antes de abrir una PR.
+**La limpieza ha terminado. Volvemos a aceptar PR externos.** Gracias a quienes detectan y corrigen errores.
+
+**Damos prioridad a las correcciones de errores.** Puedes enviar un PR directamente sin aprobación previa. Incluye los pasos para reproducir un problema y una prueba de regresión. También ayuda un issue reproducible sin solución.
+
+Agradecemos reparaciones de fuentes existentes y mejoras de compatibilidad y rendimiento. Compara el rendimiento antes y después en las mismas condiciones.
+
+**Solo aceptamos funciones nuevas en las seis áreas de la hoja de ruta.** Abre un issue con el caso de uso y el alcance. Espera a que @warren618 confirme el enfoque y añada `accepted` antes de empezar. Esto incluye nuevos mercados, brókeres, factores y fuentes de datos.
+
+[Guía de contribución](CONTRIBUTING.md) · [Abrir incidencia](https://github.com/HKUDS/Vibe-Trading/issues/new/choose)
 
 ## Colaboradores
 
 ¡Gracias a todos los que han contribuido a Vibe-Trading!
 
-### v0.1.20 · Colaboradores
+### v0.1.21 · Colaboradores
+
+Gracias por los informes, las reproducciones y las correcciones.
+
+- [@warren618](https://github.com/warren618) — [v0.1.21](https://github.com/HKUDS/Vibe-Trading/compare/v0.1.20...v0.1.21)
+- [@xxxGameLifexxx](https://github.com/xxxGameLifexxx) — ([#2529](https://github.com/HKUDS/Vibe-Trading/issues/2529), [#2539](https://github.com/HKUDS/Vibe-Trading/issues/2539), [#2551](https://github.com/HKUDS/Vibe-Trading/issues/2551), [#2560](https://github.com/HKUDS/Vibe-Trading/issues/2560))
+- [@he-yufeng](https://github.com/he-yufeng) — ([#2447](https://github.com/HKUDS/Vibe-Trading/issues/2447), [#2520](https://github.com/HKUDS/Vibe-Trading/issues/2520), [#2523](https://github.com/HKUDS/Vibe-Trading/issues/2523), [#2564](https://github.com/HKUDS/Vibe-Trading/issues/2564))
+- [@Shizoqua](https://github.com/Shizoqua) — ([#2489](https://github.com/HKUDS/Vibe-Trading/issues/2489), [#2491](https://github.com/HKUDS/Vibe-Trading/issues/2491), [#2493](https://github.com/HKUDS/Vibe-Trading/issues/2493))
+- [@zhiwuyazhe-fjr](https://github.com/zhiwuyazhe-fjr) — ([#2465](https://github.com/HKUDS/Vibe-Trading/issues/2465), [#2484](https://github.com/HKUDS/Vibe-Trading/issues/2484), [#2485](https://github.com/HKUDS/Vibe-Trading/issues/2485), [#2488](https://github.com/HKUDS/Vibe-Trading/issues/2488))
+- [@chaitanya0305](https://github.com/chaitanya0305) — ([#2514](https://github.com/HKUDS/Vibe-Trading/issues/2514), [#2515](https://github.com/HKUDS/Vibe-Trading/issues/2515), [#2516](https://github.com/HKUDS/Vibe-Trading/issues/2516))
+- [@alexwan02](https://github.com/alexwan02) — ([#2427](https://github.com/HKUDS/Vibe-Trading/issues/2427), [#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428), [#2471](https://github.com/HKUDS/Vibe-Trading/issues/2471))
+- [@kevi726n-del](https://github.com/kevi726n-del) — ([#2428](https://github.com/HKUDS/Vibe-Trading/issues/2428))
+- [@78k4srcz95-bit](https://github.com/78k4srcz95-bit) — ([#2512](https://github.com/HKUDS/Vibe-Trading/issues/2512))
+- [@JimmyJiang086](https://github.com/JimmyJiang086) — ([#2178](https://github.com/HKUDS/Vibe-Trading/issues/2178))
+- [@BC8](https://github.com/BC8) — ([#2472](https://github.com/HKUDS/Vibe-Trading/issues/2472))
+- [@anh-nguyenn](https://github.com/anh-nguyenn) — ([#2502](https://github.com/HKUDS/Vibe-Trading/issues/2502))
+- [@huiihao](https://github.com/huiihao) — ([#2495](https://github.com/HKUDS/Vibe-Trading/issues/2495))
+- [@RubberDuck-OpenSourceTeam](https://github.com/RubberDuck-OpenSourceTeam) — ([#2483](https://github.com/HKUDS/Vibe-Trading/issues/2483))
+- [@ulf63](https://github.com/ulf63) — ([#2564](https://github.com/HKUDS/Vibe-Trading/issues/2564))
+
+<details>
+<summary>v0.1.20 · Colaboradores</summary>
 
 - @he-yufeng — 49 PRs: Research Lab cost and walk-forward studies on a finished backtest's sealed inputs, with warm-up bars kept out of scoring, saved benchmark prices, full-precision replays, out-of-sample and per-fold CSV exports, batch replay status and recovered worker reports (#2260/#2298/#2335/#2342/#2365/#2371/#2374/#2377), frozen studies that replay their saved fundamentals and events (#2296), research revision comparison and export (#2168/#2170/#2189), an Options Lab implied-volatility grid with slice diagnostics (#2172/#2186/#2209) and strategies compared on one grid with exports (#2199/#2201/#2242/#2318/#2319/#2349/#2434), Risk X-Ray drawdown periods, per-holding volatility contributions and correctly dated drawdowns (#2207/#2204/#2415/#2429), return-distribution shape metrics (#2264), `paper_trade_reconcile` and replayed paper cancellation schedules (#2197/#2210), one provider catalog for Agent, CLI, Web, Swarm and Desktop (#2236), Claude CLI verbose JSON results (#2324), chat models that close their own async connections (#2255), the newest read result kept through compaction (#2452), Swarm layer deadlines and run-index cleanup (#2285/#2279), Tencent and Eastmoney series, US multi-class symbol search and `--session-chat` resume (#2268/#2266/#2270/#2249), backtest fixes for crypto funding settlements, signed-price benchmarks, filtered-out symbols, `allow_nonpositive_prices` at load time, Strategy Comparison drawdown ranking and an early `btc-usdt` refusal (#2322/#2292/#2301/#2294/#2280/#2258/#2314), factor attribution's first-bar benchmark return and time-ordered combination weights (#2432/#2418), and strategy-store updates read inside their write transaction (#2278)
 - @Shizoqua — 18 PRs: reads that run again after a write, with memory saves leaving cached reads alone (#2411/#2310), the final-answer retry for an empty last reply (#2423), compaction on Gemini's context-overflow error (#2360), cross-process `--swarm-cancel` (#2308), memory saves that can be retried, relevant auto-recalls counted as used and non-Latin memory search (#2413/#2409/#2424), truthful stop reports, full session message counts and partly failed PDF OCR flagged `degraded` (#2284/#2326/#2231), `weights_source` for weight mappings (#2368), sentiment words next to typographic quotes and dashes (#2362), and Feishu, Mochat, Napcat and same-named-attachment channel fixes (#2251/#2283/#2230/#2250/#2307)
@@ -548,6 +586,8 @@ Elige una [incidencia para empezar](https://github.com/HKUDS/Vibe-Trading/issues
 - @anh-nguyenn — Sharpe and information ratio reported as 0.0 for a run with no return dispersion (#2288)
 - @Staniell — the MT5 backtest loader using the configured `symbol_suffix` (#2387)
 - @hnq-ai — wiki articles declaring the URL Cloudflare Pages serves (#2256)
+
+</details>
 
 <details>
 <summary>Contribuidores del ciclo v0.1.19</summary>
