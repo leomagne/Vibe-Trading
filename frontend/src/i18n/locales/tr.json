@@ -1185,6 +1185,10 @@
     "projectSummary": "Proje:"
   },
   "reports": {
+    "dataPeriod": "Veri dönemi: {{period}}",
+    "evaluation": "Değerlendirme dönemi {{period}}",
+    "observedPeriod": "Değerlendirilen veriler: {{period}}",
+    "preview": "Önizleme",
     "clearFilters": "Filtreleri temizle",
     "invalidDates": "Bitiş tarihi başlangıç tarihinden önce olamaz.",
     "review": "Arşivlenen değerlendirme",
@@ -3027,8 +3031,11 @@
   },
   "toolProgress": {
     "validate": "Yapılandırma denetleniyor",
+    "fetch": "Veri al",
+    "fallback": "Veri kaynağı değişimi",
     "simulate": "Motor çalışıyor",
     "finalize": "Sonuçlar toplanıyor",
+    "closes": "Kapanış fiyatları",
     "step": "Adım {{step}} · {{tool}}",
     "toolsRunning": "Aynı anda {{count}} iş yürütülüyor",
     "toolsCompleted": "{{count}} adım tamamlandı",
@@ -4289,6 +4296,9 @@
     "title": "Piyasalara bakış"
   },
   "turn": {
+    "jumpToPrompt": "Bir soruya git",
+    "findQuestion": "Soru ara",
+    "noQuestions": "Eşleşen soru yok",
     "followUp": "Bir takip sorusu sorun…",
     "backtestFollowUp": "Test hakkında soru sor…"
   },
