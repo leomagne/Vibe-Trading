@@ -82,7 +82,17 @@
 
 ## 📰 News
 
-- **2026-12-30** 📱 **Start on Desktop and [continue on your phone](guides/cli-and-api.md#sharing-sessions-and-memory-across-devices).** Run Vibe-Trading on your computer and pair your phone over the same trusted Wi-Fi. No VPS is needed. Open the same conversation to read the results and ask a follow-up. Pair only a phone you trust because it gets full access, including trading controls.
+- **2026-12-31** ⚡ **A simpler Agent loop with fewer repeated searches and tool calls.** We shortened the system prompt and the tool and skill lists. The Agent now loads task-specific instructions with the relevant skill.
+  - **Fewer redundant checks.** The Agent recognizes repeated search results and can finish a comparison once it has the requested figures. It checks other sources when you ask or when sources disagree on the same metric.
+  - **Complete financial statement pages.** We removed the 200-column cutoff. The Agent and MCP can show selected metrics while keeping the full page locally for follow-up questions.
+  - **Better handling of long conversations and uploads.** Context compression preserves the current question and unread tool results. The Agent now routes uploaded trade histories and TWAP files to the relevant review tools first.
+  - **Corrected token accounting.** Duplicate usage totals at the end of a stream count once.
+  - In [21 paired tests](https://github.com/HKUDS/Vibe-Trading/pull/2744) with Doubao Seed 2.1 Pro, model calls fell from 140 to 86.
+
+- **2026-12-30** 📱 **Start a research task on Desktop and [pick it up on your phone](guides/cli-and-api.md#continue-on-your-phone).** Ask which holdings contributed most to last month’s drawdown. Later, open the same conversation on your phone and ask how the result changes if you exclude the largest position.
+  - **Use your own computer.** No VPS is required. Keep the computer awake and both devices on the same trusted Wi-Fi. Choose **Devices → Connect phone** on Desktop, scan the QR code, [verify the certificate fingerprint](guides/cli-and-api.md#sharing-sessions-and-memory-across-devices) and enter the eight-digit code within three minutes. The phone gets full access, including trading controls. Only pair a device you trust.
+  - **Check the numbers as you read.** Open a report or tap a holding for its breakdown. Switch back to Chat and the long answer stays where you left it. Unsent drafts stay on that device.
+  - **Use an existing server.** [Connect Desktop](guides/cli-and-api.md#connect-desktop) and your phone browser to the same authenticated HTTPS server. Desktop can open the remote workspace without starting a second local service.
 
 - **2026-12-29** 📊 **26 updates to portfolio management and trade review.** Your strategy calls for a 35% position, but your portfolio limit is 25% and your ETFs already give you 4% exposure. Your direct position can be at most 21%, including shares you already own. You can now trace a research idea all the way to a feasible share count and review what actually happened.
   - **See what you already own.** Combine investment theses and strategy targets, look through disclosed ETF holdings and spot overlapping exposure. Compare ETFs tracking the same benchmark and see which holdings lack data.
@@ -90,6 +100,9 @@
   - **Test risk and cash needs together.** Stress stocks and options as prices, exchange rates, volatility and time change. Check sector limits and projected tracking error. Use the 30- or 90-day cash calendar to see whether settled funds cover upcoming withdrawals.
   - **Explain the result.** Break down performance relative to a benchmark. Trace the original recommendation, your edits, the feasible plan and recorded fills to see how sizing, timing, execution prices and fees affected the outcome.
   - **Replay one decision in a Shadow Account.** Compare your trade history with an independent simulation, locate the first observable difference and change one rule to replay from the same starting point. Missing evidence stays visible. [Try a read-only portfolio review](guides/portfolio-2026-12-27.md#start-with-one-decision).
+
+<details>
+<summary>Earlier news</summary>
 
 - **2026-12-28** 🧠 **Quantamental Research — From Investment Ideas to Testable Strategies.** 26 updates to quantitative research and paper trading. Combine qualitative insights with quantitative evidence. Turn investment theses into trading rules, test them against historical data, and bring the results back to challenge your original assumptions.
   - **Connect fundamental and quantitative research.** Turn financial statements, earnings calls, analyst expectations and corporate events into testable signals. Start with an investment thesis or a quantitative anomaly, investigate competing explanations and refine your conclusions as new evidence arrives.
@@ -103,9 +116,6 @@
   - **Challenge your thesis.** Start from an investment idea or a financial anomaly. Compare competing explanations, identify the next test that could distinguish them, and revisit only the conclusions affected by new evidence.
   - **Understand what the market expects.** Reverse-engineer the revenue growth, gross margin or capital expenditure assumptions implied by today's stock price. Update your financial workbook with new results and roll forecasts forward four quarters.
   - **Keep research up to date.** Track disclosure revisions, insider transactions, customers and suppliers. Ask your Agent about selected chart ranges or table cells, and set conditional alerts for developments that warrant another look. [Explore all 23 updates](guides/portfolio-2026-12-27.md).
-
-<details>
-<summary>Earlier news</summary>
 
 - **2026-12-26** 📊 **24 updates to company research and strategy testing.** Compare peers, track revisions to earnings guidance and annual reports, check citations and revisit your thesis as new financials or assumptions change a valuation. Backtests can size positions by the discount to estimated value. Use historical index membership and economic data available at the time to reproduce published strategies and test new factors. Compare strategy versions across backtests, out-of-sample tests and paper trading. Check for missing prices and look-ahead bias, vary start dates and capital, trace decisions to fills and verify exported reports. You can also compare one AI analyst with a team, score event forecasts, set price alerts, schedule research and track holdings. [Explore 10 company research and 14 quantitative research updates](guides/research-2026-12-26.md).
 

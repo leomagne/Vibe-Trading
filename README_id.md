@@ -75,7 +75,17 @@
 
 ## 📰 Berita
 
-- **2026-12-30** 📱 **Mulai riset di desktop dan [lanjutkan di ponsel](guides/cli-and-api.md#sharing-sessions-and-memory-across-devices).** Jalankan Vibe-Trading di komputer dan pasangkan ponsel melalui jaringan Wi-Fi tepercaya yang sama. Anda tidak memerlukan VPS. Buka percakapan yang sama untuk melihat hasil dan mengajukan pertanyaan lanjutan. Pasangkan hanya perangkat yang Anda percaya karena ponsel mendapat akses penuh, termasuk kendali transaksi.
+- **2026-12-31** ⚡ **Alur kerja agen lebih ringkas dengan lebih sedikit pencarian dan pemanggilan alat berulang.** Kami mempersingkat instruksi sistem serta daftar alat dan keterampilan. Agen memuat petunjuk khusus setiap tugas bersama keterampilan yang sesuai.
+  - **Mengurangi pemeriksaan berulang.** Agen mengenali hasil pencarian yang sama dan dapat menyelesaikan perbandingan setelah memperoleh angka yang diminta. Agen memeriksa sumber lain jika Anda memintanya atau jika nilai indikator yang sama berbeda antarsumber.
+  - **Menyimpan seluruh kolom laporan keuangan.** Batas 200 kolom telah dihapus. Agen dan MCP dapat menampilkan indikator pilihan dan menyimpan halaman lengkap secara lokal untuk pertanyaan lanjutan.
+  - **Perbaikan percakapan panjang dan analisis berkas.** Saat meringkas konteks, agen mempertahankan pertanyaan saat ini dan hasil alat yang belum dibaca. Agen memprioritaskan alat peninjauan yang sesuai untuk riwayat transaksi dan berkas TWAP yang Anda unggah.
+  - **Perbaikan penghitungan token.** Total penggunaan yang dikirim ulang di akhir respons streaming hanya dihitung sekali.
+  - Dalam [21 pasang pengujian](https://github.com/HKUDS/Vibe-Trading/pull/2744), jumlah panggilan model turun dari 140 menjadi 86.
+
+- **2026-12-30** 📱 **Mulai riset di desktop dan [lanjutkan di ponsel](guides/cli-and-api.md#continue-on-your-phone).** Di komputer, tanyakan posisi mana yang paling berkontribusi terhadap penurunan portofolio bulan lalu. Buka percakapan yang sama di ponsel dan tanyakan seberapa besar penurunan itu jika posisi dengan bobot terbesar dikeluarkan.
+  - **Gunakan komputer sendiri.** Anda tidak perlu menyewa VPS. Pastikan komputer tetap aktif dan kedua perangkat terhubung ke jaringan Wi-Fi tepercaya yang sama. Di desktop, pilih **Devices → Connect phone**, pindai kode QR, [cocokkan sidik jari sertifikat](guides/cli-and-api.md#sharing-sessions-and-memory-across-devices), lalu masukkan kode delapan digit dalam tiga menit. Ponsel mendapat akses penuh, termasuk kendali transaksi. Pasangkan hanya perangkat yang Anda percaya.
+  - **Periksa angka sambil membaca.** Gunakan tab di bagian bawah untuk membuka laporan atau ketuk posisi untuk melihat rinciannya. Saat kembali ke obrolan, Anda bisa melanjutkan dari bagian terakhir yang dibaca. Draf yang belum dikirim tetap di perangkat tersebut.
+  - **Gunakan server yang sudah ada.** Hubungkan [aplikasi desktop](guides/cli-and-api.md#connect-desktop) dan peramban ponsel ke server HTTPS yang sama dengan autentikasi. Anda bisa langsung membuka ruang kerja jarak jauh tanpa menjalankan layanan lokal kedua.
 
 - **2026-12-29** 📊 **26 pembaruan untuk pengelolaan portofolio dan evaluasi transaksi.** Strategi Anda menyarankan alokasi 35% untuk suatu saham. Jika batasnya 25% dan eksposur lewat ETF sudah 4%, kepemilikan langsung maksimal 21%. Hitung jumlah saham yang dapat dibeli dan tinjau dampak setiap keputusan setelah transaksi terlaksana.
   - **Kenali eksposur sebenarnya.** Gabungkan tesis investasi dengan target alokasi strategi kuantitatif. Periksa tumpang tindih berdasarkan komposisi ETF yang dipublikasikan, bandingkan ETF yang mengikuti indeks yang sama, dan lihat data yang masih kurang.
@@ -83,6 +93,9 @@
   - **Uji risiko dan kebutuhan kas.** Simulasikan dampak perubahan harga saham, kurs, volatilitas, dan waktu pada saham dan opsi. Periksa selisih bobot sektor dan perkiraan galat pelacakan. Gunakan kalender 30 atau 90 hari untuk melihat apakah dana yang sudah tersedia cukup untuk penarikan terjadwal.
   - **Jelaskan selisih hasil investasi.** Uraikan kinerja relatif terhadap tolok ukur. Telusuri usulan awal, perubahan manual, rencana yang layak, dan catatan eksekusi untuk menilai dampak ukuran posisi, waktu, harga eksekusi, dan biaya.
   - **Ulangi satu keputusan di akun bayangan.** Bandingkan riwayat transaksi dengan simulasi independen dan temukan perbedaan pertama yang dapat diamati. Ubah satu aturan dan ulangi simulasi dari kondisi awal yang sama. Bagian yang kekurangan bukti ditandai. [Coba tinjauan portofolio dalam mode baca saja](guides/portfolio-2026-12-27.md#start-with-one-decision).
+
+<details>
+<summary>Berita sebelumnya</summary>
 
 - **2026-12-28** 🧠 **Riset kuantamental (Quantamental Research) — Dari ide investasi menjadi strategi yang bisa diuji.** Ada 26 pembaruan untuk riset kuantitatif dan simulasi perdagangan. Padukan analisis kualitatif dengan bukti kuantitatif, ubah tesis investasi menjadi aturan transaksi, lalu gunakan hasil pengujian historis untuk meninjau kembali asumsi awal.
   - **Hubungkan analisis fundamental dengan riset kuantitatif.** Ubah laporan keuangan, paparan kinerja, perkiraan analis, dan peristiwa perusahaan menjadi sinyal yang dapat diuji. Mulailah dari tesis investasi atau anomali data, bandingkan beberapa kemungkinan penjelasan, dan perbarui kesimpulan saat ada bukti baru.
@@ -96,9 +109,6 @@
   - **Uji tesis investasi Anda.** Mulailah dari ide investasi atau kejanggalan pada indikator keuangan. Bandingkan beberapa penjelasan dan pilih pengujian berikutnya yang dapat membedakannya. Saat ada bukti baru, tinjau kembali hanya kesimpulan yang terdampak.
   - **Pahami ekspektasi pasar.** Hitung asumsi pertumbuhan pendapatan, margin laba kotor, atau belanja modal yang tersirat dalam harga saham saat ini. Masukkan hasil terbaru ke model keuangan Excel Anda dan perbarui proyeksi untuk empat kuartal mendatang.
   - **Pantau perkembangan terbaru.** Ikuti revisi keterbukaan informasi, transaksi orang dalam, serta hubungan dengan pelanggan dan pemasok. Pilih rentang waktu pada grafik atau sel tabel untuk bertanya kepada agen. Gabungkan beberapa kondisi untuk menerima pengingat saat tesis perlu ditinjau kembali. [Lihat seluruh 23 pembaruan](guides/portfolio-2026-12-27.md).
-
-<details>
-<summary>Berita sebelumnya</summary>
 
 - **2026-12-26** 📊 **24 pembaruan untuk analisis perusahaan dan pengujian strategi.** Bandingkan perusahaan sejenis, telusuri perubahan proyeksi laba dan laporan tahunan, periksa kutipan, lalu tinjau kembali tesis berdasarkan dampak laporan baru dan perubahan asumsi terhadap valuasi. Dalam uji historis, bobot posisi dapat disesuaikan dengan diskon terhadap estimasi nilai. Gunakan konstituen indeks dan data makro yang tersedia saat itu untuk mereplikasi strategi dari publikasi ilmiah dan menguji faktor baru. Bandingkan versi strategi dalam uji historis, uji di luar sampel dan simulasi perdagangan. Periksa kekosongan data harga, penggunaan data masa depan, pengaruh tanggal mulai dan modal, waktu keputusan, eksekusi order dan laporan ekspor. Bandingkan satu analis AI dengan tim, nilai akurasi prediksi, atur peringatan harga, jadwalkan riset dan pantau portofolio. [Lihat 10 pembaruan analisis perusahaan dan 14 pembaruan riset kuantitatif](guides/research-2026-12-26.md).
 
