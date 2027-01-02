@@ -1757,6 +1757,10 @@
     }
   },
   "settings": {
+    "archivedChats": "Chats archivados",
+    "noArchivedChats": "No hay chats archivados.",
+    "chatArchived": "Chat archivado. Puedes verlo en Ajustes → Chats archivados.",
+    "archiveError": "No se pudieron actualizar los chats archivados. Inténtalo de nuevo.",
     "noMatches": "No se encontraron ajustes",
     "findSetting": "Buscar ajuste",
     "title": "Configuración",
@@ -4554,6 +4558,7 @@
     "autoSource": "Automática · selección y respaldo",
     "credentialsRequired": "Requiere credenciales",
     "downloaded": "Descargado · cobertura sin verificar",
+    "jobId": "ID de tarea",
     "coverageHint": "Las filas disponibles se guardan sin muestreo. Solo se marcan completos los datos verificados por calendario o rejilla temporal; los huecos no se sustituyen por datos recientes."
   },
   "updates": {
@@ -4763,6 +4768,10 @@
     "backtestFollowUp": "Pregunta sobre la prueba…"
   },
   "shell": {
+    "pinned": "Fijados",
+    "pin": "Fijar chat",
+    "unpin": "Desfijar chat",
+    "pinError": "No se pudieron actualizar los chats fijados.",
     "runtimeModel": "En uso: {{provider}} / {{model}} ({{source}})",
     "modelSource": {
       "process_environment": "del entorno del proceso",

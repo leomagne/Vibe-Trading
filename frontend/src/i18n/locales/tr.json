@@ -1717,6 +1717,10 @@
     }
   },
   "settings": {
+    "archivedChats": "Arşivlenmiş sohbetler",
+    "noArchivedChats": "Henüz arşivlenmiş sohbet yok.",
+    "chatArchived": "Sohbet arşivlendi. Ayarlar → Arşivlenmiş sohbetler bölümünde bulabilirsiniz.",
+    "archiveError": "Arşivlenmiş sohbetler güncellenemedi. Tekrar deneyin.",
     "noMatches": "Eşleşen ayar bulunamadı",
     "findSetting": "Ayar ara",
     "title": "Ayarlar",
@@ -4554,6 +4558,7 @@
     "autoSource": "Otomatik yönlendirme ve geçiş",
     "credentialsRequired": "Kimlik bilgileri gerekli",
     "downloaded": "İndirildi · kapsam doğrulanmadı",
+    "jobId": "Görev kimliği",
     "coverageHint": "Mevcut satırlar örnekleme yapılmadan kaydedilir. Yalnızca takvim veya zaman ızgarasıyla doğrulanan veriler tam olarak işaretlenir; eksik geçmiş yakın tarihli verilerle değiştirilmez."
   },
   "updates": {
@@ -4763,6 +4768,10 @@
     "backtestFollowUp": "Test hakkında soru sor…"
   },
   "shell": {
+    "pinned": "Sabitlenenler",
+    "pin": "Sohbeti sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "pinError": "Sabitlenen sohbetler güncellenemedi.",
     "runtimeModel": "Kullanımda: {{provider}} / {{model}} ({{source}})",
     "modelSource": {
       "process_environment": "işlem ortamından",

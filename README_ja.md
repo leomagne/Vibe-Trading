@@ -75,12 +75,32 @@
 
 ## 📰 ニュース
 
+- **2027-01-02** 📌 **[よく使うチャットを固定し、完了した調査をアーカイブ。](guides/cli-and-api.md#pin-or-archive-a-chat)** サイドバーから直接操作できます。同じサーバーに接続した Desktop 版と Web 版で固定とアーカイブの状態を共有します。アーカイブ後も検索でき、「設定 → アーカイブ済みのチャット」から閲覧・復元できます。定期実行中の調査はそのまま続きます。 [`6ac73b10`](https://github.com/HKUDS/Vibe-Trading/commit/6ac73b1079d840cfbef350beabd9f9b969003ac5) · [`0f095f6e`](https://github.com/HKUDS/Vibe-Trading/commit/0f095f6ef85280e6556f3f32c544bead709efe64)
+  - **完全なデータでバックテスト。** 無期限先物の厳格モードでは、資金調達料の精算漏れを防ぐため、ローソク足が欠けたスナップショットを受け付けません。空売りの貸株料率は有限値に限ります。月末や四半期末の直前に開始しても、月次・四半期ごとのリバランスが正しく機能します。 [#2679](https://github.com/HKUDS/Vibe-Trading/pull/2679) [`633e3ed6`](https://github.com/HKUDS/Vibe-Trading/commit/633e3ed699a9f398e81c5ef41a3d4a1d5b72da90) · [#2604](https://github.com/HKUDS/Vibe-Trading/pull/2604) [`31b6594a`](https://github.com/HKUDS/Vibe-Trading/commit/31b6594a5444e158b86c937e6f8de4e3fffaaf55) · [#2590](https://github.com/HKUDS/Vibe-Trading/pull/2590) [`428dd31d`](https://github.com/HKUDS/Vibe-Trading/commit/428dd31d56a588a0d847db3382f025ab0da7b4ae)
+  - **ドローダウンの起点を正確に。** ポートフォリオの評価額が過去の高値に再び達した場合、Risk X-Ray は最後にその高値を付けた時点を最大ドローダウンの起点とします。 [#2598](https://github.com/HKUDS/Vibe-Trading/pull/2598) [`76e8ace0`](https://github.com/HKUDS/Vibe-Trading/commit/76e8ace0d2f20be6b39fffc73dc8e58c58646d2e)
+  - **取引履歴の取り込み。** Futu と Eastmoney の明細に時刻のない配当記録が含まれていても取り込めます。取引日誌とローカルの市場データファイルで日/月/年の形式を認識します。 [#2657](https://github.com/HKUDS/Vibe-Trading/pull/2657) [`71e77922`](https://github.com/HKUDS/Vibe-Trading/commit/71e77922c3ad63179b68985d8c5729582176905c) · [#2658](https://github.com/HKUDS/Vibe-Trading/pull/2658) [`03b310e8`](https://github.com/HKUDS/Vibe-Trading/commit/03b310e837239037cf5d846a6164bfefd9a7d05d) · [#2696](https://github.com/HKUDS/Vibe-Trading/pull/2696) [`e379fdda`](https://github.com/HKUDS/Vibe-Trading/commit/e379fddaf2563d60464e13cda283c40b6319f440)
+  - **調査データの確認。** エージェントから交差検証の訓練用・テスト用データの分割結果を取得できます。Excel のプレビューでは行の省略を明示し、PDF では無効なページ指定を通知します。ニュースの再取り込み時には、タイムゾーンが異なっても同じ時点を識別できます。 [#2699](https://github.com/HKUDS/Vibe-Trading/pull/2699) [`0e30b93d`](https://github.com/HKUDS/Vibe-Trading/commit/0e30b93d01b1f50a282848a55e34dcfa56360bf3) · [#2681](https://github.com/HKUDS/Vibe-Trading/pull/2681) [`855be943`](https://github.com/HKUDS/Vibe-Trading/commit/855be9432f9804cef544ce79d286aab2f0be1feb) · [#2715](https://github.com/HKUDS/Vibe-Trading/pull/2715) [`693156fd`](https://github.com/HKUDS/Vibe-Trading/commit/693156fdb37e669e12a63dacecdedb65ac62860d) · [#2752](https://github.com/HKUDS/Vibe-Trading/pull/2752) [`4464c2ce`](https://github.com/HKUDS/Vibe-Trading/commit/4464c2ce2f411edf69a698128dbc17219cb150b1)
+  - **Desktop と CLI。** 小さなウィンドウでも開始画面が収まるようにし、実取引の接続操作を一か所にまとめました。Desktop のバージョン番号をプロジェクトと統一し、CLI から実取引の実行設定を再び保存できるようにしました。 [`15bc1a9c`](https://github.com/HKUDS/Vibe-Trading/commit/15bc1a9ca0a58dc2acb5183aecd668401aa5cfde) · [`bac6fbf5`](https://github.com/HKUDS/Vibe-Trading/commit/bac6fbf52a7bd449185867c761838a1562ff6dce) · [`02b11448`](https://github.com/HKUDS/Vibe-Trading/commit/02b114487276a4de0f2fb71332b7ea4d08add6f8) · [#2647](https://github.com/HKUDS/Vibe-Trading/pull/2647) [`87890124`](https://github.com/HKUDS/Vibe-Trading/commit/878901247027dc0076a24f8f280a76441f7b7524)
+
+- **2027-01-01** 📊 **[ダウンロード済みのローソク足で Binance 無期限先物をバックテスト](agent/src/data_gateway/README.md#backtest-a-verified-binance-perpetual-download)。** 「設定 → 過去データの保存」で完了済みの USD-M 無期限先物の 1H または 4H ジョブの ID を全文コピーします。ID をエージェントに渡して `BTC-USDT-PERP` のバックテストを依頼するか、`config.json` に `history_job_id` と `"source": "binance"` を設定します。銘柄一覧、足の間隔、開始日と終了日はダウンロード時と同じにしてください。 [#2753](https://github.com/HKUDS/Vibe-Trading/pull/2753)
+  - **同じデータで再実行。** 足の欠損、約定価格、マーク価格、資金調達料の決済記録を検証し、実行ディレクトリにスナップショットを保存します。検証に失敗すると、代替データを取得せずに停止します。別のスナップショット、外部ベンチマーク、ファンダメンタルデータとの併用はできません。 [#2660](https://github.com/HKUDS/Vibe-Trading/issues/2660)
+  - **価格の出所を追跡。** 銘柄検索で無期限先物の `BTC-USDT-PERP` と現物の `BTC-USDT` を区別します。履歴の同じページに複数の配信元が混在していても、リサーチパネルには行ごとに正しい配信元が記録されます。 [#2661](https://github.com/HKUDS/Vibe-Trading/issues/2661) · [#2719](https://github.com/HKUDS/Vibe-Trading/issues/2719)
+  - **戦略比較。** 損益比とプロフィットファクターを別々に表示します。100 円の利益が 2 回、50 円の損失が 1 回なら、平均額で計算する損益比は 2（100 ÷ 50）、合計額で計算するプロフィットファクターは 4（200 ÷ 50）です。 [#2592](https://github.com/HKUDS/Vibe-Trading/pull/2592) · [#2591](https://github.com/HKUDS/Vibe-Trading/issues/2591)
+  - **算出できる指標を保持。** オプションの資産曲線が横ばいでシャープレシオを計算できない場合、API はその項目に `null` を返し、期末資産額、リターン、取引回数を引き続き表示します。 [#2587](https://github.com/HKUDS/Vibe-Trading/issues/2587)
+  - **ポートフォリオ分析。** キャッシュフローの属する期間を二分探索で特定します。組合せ対称交差検証（CSCV）では選択された戦略の順位だけを計算します。階層型の資産配分ではクラスタの結合情報を入れ子のリストで渡せます。 [#2698](https://github.com/HKUDS/Vibe-Trading/pull/2698) · [#2700](https://github.com/HKUDS/Vibe-Trading/pull/2700) · [#2703](https://github.com/HKUDS/Vibe-Trading/pull/2703)
+  - **エージェントとファイル。** エージェントは質問すると同じバッチの残りのツール呼び出しをスキップし、回答を待ちます。長いスキル説明はツールの出力上限に合わせて分割します。ファイルの編集時とツール結果の保存時に元の改行コードを維持します。
+    [#2751](https://github.com/HKUDS/Vibe-Trading/pull/2751) · [#2585](https://github.com/HKUDS/Vibe-Trading/issues/2585) · [#2729](https://github.com/HKUDS/Vibe-Trading/issues/2729) · [#2745](https://github.com/HKUDS/Vibe-Trading/pull/2745)
+  - **接続とファイルの保護。** Codex のストリーミングは異なるオリジンへのリダイレクトを拒否します。接続の解除時には削除前にキャッシュのパスを検証し、CLI は実行記録とセッションを各専用ディレクトリ内で検索します。Bearer トークンに非 ASCII 文字が含まれる場合、API は 401 を返します。チャネルのループバック例外は、ループバック IP アドレスを直接指定した場合に限ります。 [#2624](https://github.com/HKUDS/Vibe-Trading/issues/2624) · [#2625](https://github.com/HKUDS/Vibe-Trading/issues/2625) · [#2680](https://github.com/HKUDS/Vibe-Trading/pull/2680) · [#2632](https://github.com/HKUDS/Vibe-Trading/pull/2632)
+
 - **2026-12-31** ⚡ **エージェントの処理を簡素化し、検索やツール呼び出しの重複を削減しました。** システムプロンプトとツール・スキルの一覧を短くし、作業ごとの手順は対応するスキルと一緒に読み込みます。
   - **重複する確認を削減。** 同じ検索結果を識別し、企業比較に必要な数値がそろえば回答できます。追加の照合を依頼された場合や、同じ指標で数値が食い違う場合は別の情報源を確認します。
   - **財務諸表の全列を保存。** 先頭 200 列までの制限を撤廃しました。エージェントと MCP は指定した指標だけを表示し、追加の質問に備えてページ全体をローカルに保存できます。
   - **長い対話とファイル分析を改善。** 履歴を圧縮しても現在の質問と未読のツール結果を保持します。取引履歴や TWAP のファイルには対応する検証ツールを優先して使います。
   - **トークン使用量の集計を修正。** ストリーム末尾で同じ使用量が再送されても一度だけ計上します。
   - [同一課題を使った 21 組の比較テスト](https://github.com/HKUDS/Vibe-Trading/pull/2744)で、モデル呼び出しは 140 回から 86 回に減りました。
+
+<details>
+<summary>過去のニュース</summary>
 
 - **2026-12-30** 📱 **デスクトップで始めた調査を[スマートフォンで続ける](guides/cli-and-api.md#continue-on-your-phone)。** パソコンで「先月のポートフォリオの下落に最も影響した銘柄は？」と質問。スマートフォンで同じ会話を開き、「保有比率が最大の銘柄を除くと、下落幅はどう変わる？」と続けて聞けます。
   - **手元のパソコンで接続。** VPS は不要です。パソコンをスリープさせず、両端末を同じ信頼できる Wi-Fi に接続します。デスクトップの「デバイス → スマホを接続」から QR コードを読み取り、[証明書のフィンガープリントを照合](guides/cli-and-api.md#sharing-sessions-and-memory-across-devices)して、3 分以内に 8 桁のコードを入力します。取引操作を含むすべての権限が付与されるため、信頼できる端末だけを接続してください。
@@ -93,9 +113,6 @@
   - **リスクと資金繰りを確認する。** 株価、為替、ボラティリティ、時間の変化が株式とオプションに及ぼす影響を試算し、業種別の配分差と予想トラッキングエラーを確認できます。30日または90日の資金カレンダーで、受渡済みの資金が出金予定額に足りるかを確認できます。
   - **運用成績の差を分析する。** ベンチマークに対する収益差を分解できます。当初の提案、手動調整、実行可能な案、約定記録をたどり、保有数量、タイミング、約定価格、手数料の影響を調べられます。
   - **シャドー口座で判断を再現する。** 取引履歴と独立した模擬口座を照合し、最初に確認できる差を特定します。同じ初期状態からルールを一つだけ変えて再現でき、根拠が不足する箇所も分かります。[読み取り専用のポートフォリオ分析を試す](guides/portfolio-2026-12-27.md#start-with-one-decision)。
-
-<details>
-<summary>過去のニュース</summary>
 
 - **2026-12-28** 🧠 **定性分析と定量分析を組み合わせるクオンタメンタル分析（Quantamental Research）。** クオンツ研究と模擬取引に26件の更新。投資アイデアを売買ルールに落とし込み、過去のデータで検証し、その結果から当初の前提を見直せます。
   - **ファンダメンタルズを数値で検証する。** 財務諸表、決算説明会、アナリスト予想、企業イベントから検証可能なシグナルを作れます。投資仮説とデータの異変のどちらからでも調査を始め、複数の説明を比較して、新たな証拠に応じて判断を更新できます。
